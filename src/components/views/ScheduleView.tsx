@@ -11,12 +11,12 @@ const DAYS: ScheduleBlock["day"][] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 
 
 const FOCUS_META: Record<
   ScheduleBlock["focus"],
-  { label: string; icon: typeof Layers; colorClass: string }
+  { label: string; icon: typeof Layers; colorClass: string; tileClass: string }
 > = {
-  theory: { label: "Theory", icon: Layers, colorClass: "text-foreground" },
-  practice: { label: "Practice", icon: Flame, colorClass: "text-primary" },
-  review: { label: "Review", icon: RotateCcw, colorClass: "text-warning" },
-  rest: { label: "Rest", icon: Coffee, colorClass: "text-muted-foreground" },
+  theory: { label: "Theory", icon: Layers, colorClass: "text-cobalt", tileClass: "bg-cobalt/8 hover:bg-cobalt/12" },
+  practice: { label: "Practice", icon: Flame, colorClass: "text-teal", tileClass: "bg-teal/8 hover:bg-teal/12" },
+  review: { label: "Review", icon: RotateCcw, colorClass: "text-amber", tileClass: "bg-amber/10 hover:bg-amber/15" },
+  rest: { label: "Rest", icon: Coffee, colorClass: "text-muted-foreground", tileClass: "bg-secondary/60 hover:bg-secondary" },
 };
 
 export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
@@ -77,8 +77,8 @@ export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
                         className={cn(
                           "cairn-press flex flex-col gap-2 rounded-lg p-2.5 text-left cursor-pointer",
                           block.completed
-                            ? "bg-success/10"
-                            : "bg-secondary/60 hover:bg-secondary"
+                            ? "bg-success/12"
+                            : meta.tileClass
                         )}
                       >
                         <div className="flex items-center justify-between gap-1">

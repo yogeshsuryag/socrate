@@ -49,6 +49,13 @@ const TYPE_ICON: Record<ResourceType, typeof PlayCircle> = {
   project: FileText,
 };
 
+const TYPE_COLOR: Record<ResourceType, string> = {
+  video: "text-teal",
+  reading: "text-coral",
+  interactive: "text-amber",
+  project: "text-amber",
+};
+
 export function StudioView({
   plan,
   notes,
@@ -209,7 +216,7 @@ export function StudioView({
                 >
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
                     <span>{res.rank}.</span>
-                    <Icon className={cn("size-3.5 shrink-0", isSelected && "text-primary")} />
+                    <Icon className={cn("size-3.5 shrink-0", TYPE_COLOR[res.type])} />
                     <span>{res.durationMinutes} min</span>
                   </div>
                   <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">

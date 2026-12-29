@@ -10,11 +10,11 @@ interface SkillTreeViewProps {
   onOpenResourceInStudio: (resourceId: string) => void;
 }
 
-const TIERS: { id: SkillTier; step: string; label: string; subtitle: string }[] = [
-  { id: "foundation", step: "01", label: "Foundations", subtitle: "First principles and prerequisites" },
-  { id: "core", step: "02", label: "Core Mechanics", subtitle: "Essential architecture and math" },
-  { id: "applied", step: "03", label: "Applied Systems", subtitle: "Implementation and debugging" },
-  { id: "mastery", step: "04", label: "Mastery", subtitle: "Production trade-offs and frontier" },
+const TIERS: { id: SkillTier; step: string; label: string; subtitle: string; text: string; dot: string; border: string }[] = [
+  { id: "foundation", step: "01", label: "Foundations", subtitle: "First principles and prerequisites", text: "text-cobalt", dot: "bg-cobalt", border: "border-cobalt/40" },
+  { id: "core", step: "02", label: "Core Mechanics", subtitle: "Essential architecture and math", text: "text-teal", dot: "bg-teal", border: "border-teal/40" },
+  { id: "applied", step: "03", label: "Applied Systems", subtitle: "Implementation and debugging", text: "text-coral", dot: "bg-coral", border: "border-coral/40" },
+  { id: "mastery", step: "04", label: "Mastery", subtitle: "Production trade-offs and frontier", text: "text-amber", dot: "bg-amber", border: "border-amber/40" },
 ];
 
 export function SkillTreeView({
@@ -62,10 +62,10 @@ export function SkillTreeView({
           if (nodes.length === 0) return null;
           return (
             <div key={tier.id} className="flex flex-col gap-3">
-              <div className="flex items-baseline justify-between gap-2 border-b border-border pb-2">
+              <div className={cn("flex items-baseline justify-between gap-2 border-b pb-2", tier.border)}>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-xs font-medium text-primary tabular-nums">{tier.step}</span>
-                  <h2 className="text-sm font-semibold text-foreground">{tier.label}</h2>
+                  <span className={cn("text-xs font-semibold tabular-nums", tier.text)}>{tier.step}</span>
+                  <h2 className="text-base font-semibold text-foreground">{tier.label}</h2>
                 </div>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {nodes.filter((n) => n.completed).length}/{nodes.length}
@@ -134,7 +134,7 @@ export function SkillTreeView({
                               key={i}
                               className={cn(
                                 "size-1.5 rounded-full",
-                                i < node.complexity ? "bg-primary" : "bg-border"
+                                i < node.complexity ? tier.dot : "bg-border"
                               )}
                             />
                           ))}

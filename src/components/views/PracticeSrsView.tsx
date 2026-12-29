@@ -176,7 +176,7 @@ export function PracticeSrsView({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                      <span className="font-medium capitalize text-primary">{ex.kind}</span>
+                      <span className={ex.kind === "checkpoint" ? "font-semibold capitalize text-teal" : ex.kind === "scenario" ? "font-semibold capitalize text-coral" : "font-semibold capitalize text-cobalt"}>{ex.kind}</span>
                       {topic && (
                         <>
                           <span aria-hidden="true">·</span>

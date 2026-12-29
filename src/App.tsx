@@ -62,17 +62,10 @@ function resolveInitialRoute(): AppRoute {
 
 function CairnMark() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 text-primary"
-    >
-      <rect x="3" y="16.5" width="18" height="4" rx="2" fill="currentColor" />
-      <rect x="5.5" y="10.5" width="13" height="4" rx="2" fill="currentColor" fillOpacity="0.72" />
-      <rect x="8.5" y="4.5" width="7" height="4" rx="2" fill="currentColor" fillOpacity="0.45" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="3" y="16.5" width="18" height="4" rx="2" className="fill-cobalt" />
+      <rect x="5.5" y="10.5" width="13" height="4" rx="2" className="fill-teal" />
+      <rect x="8.5" y="4.5" width="7" height="4" rx="2" className="fill-coral" />
     </svg>
   );
 }
@@ -225,13 +218,13 @@ export function App() {
     );
   }
 
-  const navItems: { id: WorkspaceTab; label: string; icon: typeof PlaySquare; badge?: number }[] = [
-    { id: "studio", label: "Studio", icon: PlaySquare },
-    { id: "tree", label: "Skill Tree", icon: GitBranch },
-    { id: "roadmap", label: "Roadmap", icon: CalendarRange },
-    { id: "practice", label: "Practice & SRS", icon: Brain, badge: stats?.dueSrs || undefined },
-    { id: "rubric", label: "Rubric", icon: Award },
-    { id: "schedule", label: "Schedule", icon: Calendar },
+  const navItems: { id: WorkspaceTab; label: string; icon: typeof PlaySquare; color: string; badge?: number }[] = [
+    { id: "studio", label: "Studio", icon: PlaySquare, color: "text-teal" },
+    { id: "tree", label: "Skill Tree", icon: GitBranch, color: "text-cobalt" },
+    { id: "roadmap", label: "Roadmap", icon: CalendarRange, color: "text-coral" },
+    { id: "practice", label: "Practice & SRS", icon: Brain, color: "text-amber", badge: stats?.dueSrs || undefined },
+    { id: "rubric", label: "Rubric", icon: Award, color: "text-cobalt" },
+    { id: "schedule", label: "Schedule", icon: Calendar, color: "text-teal" },
   ];
 
   return (
@@ -323,7 +316,7 @@ export function App() {
               className="cairn-press flex items-center gap-2 rounded-md py-1 text-foreground hover:opacity-85 cursor-pointer"
             >
               <CairnMark />
-              <span className="text-sm font-semibold tracking-tight sm:text-base">Cairn</span>
+              <span className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight sm:text-lg">Cairn</span>
             </button>
 
             <span className="hidden text-border md:inline">/</span>
@@ -441,10 +434,10 @@ export function App() {
                           : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                       )}
                     >
-                      <Icon className={cn("size-4", isActive && "text-primary")} />
+                      <Icon className={cn("size-4", isActive ? item.color : "text-muted-foreground")} />
                       {item.label}
                       {item.badge !== undefined && (
-                        <span className="rounded-full bg-primary/12 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums">
+                        <span className="rounded-full bg-amber/15 px-1.5 py-0.5 text-xs font-semibold text-amber tabular-nums">
                           {item.badge}
                         </span>
                       )}
