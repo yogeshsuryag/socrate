@@ -8,3 +8,4 @@ data/cairn-data.json
 .DS_Store
 .taste-skill/
 *.tsbuildinfo
+.cairn/

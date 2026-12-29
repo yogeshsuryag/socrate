@@ -11,7 +11,11 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cairn": "tsx cli/cairn.ts",
+    "skills:sync": "node scripts/sync-skills.mjs",
+    "skills:check": "node scripts/sync-skills.mjs --check",
+    "skills:install-global": "node scripts/sync-skills.mjs --global"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

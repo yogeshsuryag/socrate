@@ -191,3 +191,26 @@ export async function apiDeleteNote(noteId: string, mode: SyncMode): Promise<voi
   local.notes = local.notes.filter((n) => n.id !== noteId);
   writeLocalStore(local);
 }
+
+export function subscribeToServerEvents(onState: (data: StoreData) => void): () => void {
+  if (typeof window === "undefined" || typeof EventSource === "undefined") {
+    return () => {};
+  }
+  const source = new EventSource("/api/events");
+  const handleState = (event: MessageEvent) => {
+    try {
+      const data = JSON.parse(event.data) as StoreData;
+      if (Array.isArray(data.plans) && Array.isArray(data.notes)) {
+        writeLocalStore(data);
+        onState(data);
+      }
+    } catch {
+      // ignore malformed frame
+    }
+  };
+  source.addEventListener("state", handleState as EventListener);
+  return () => {
+    source.removeEventListener("state", handleState as EventListener);
+    source.close();
+  };
+}

@@ -23,6 +23,7 @@ import {
   apiUpdateProgress,
   apiUpsertPlan,
   loadInitialState,
+  subscribeToServerEvents,
   type SyncMode,
 } from "@/lib/api";
 import { LandingPage } from "@/components/landing/LandingPage";
@@ -120,6 +121,25 @@ export function App() {
       }
     });
   }, []);
+
+  // Live-sync changes written by the CLI or MCP server without manual page reload
+  useEffect(() => {
+    if (syncMode !== "server") return;
+    return subscribeToServerEvents((data) => {
+      setPlans((prev) => {
+        const prevIds = new Set(prev.map((p) => p.id));
+        const added = data.plans.find((p) => !prevIds.has(p.id));
+        if (added) {
+          toast.success(`Synced new plan: ${added.subject}`);
+        }
+        return data.plans;
+      });
+      setNotes(data.notes);
+      if (data.plans[0]) {
+        setActivePlanId((cur) => (data.plans.some((p) => p.id === cur) ? cur : data.plans[0].id));
+      }
+    });
+  }, [syncMode]);
 
   const navigateTo = (next: AppRoute, planId?: string) => {
     if (planId) {

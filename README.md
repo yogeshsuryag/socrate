@@ -19,6 +19,38 @@ It ships with three fully populated starter paths tailored for ML and AI enginee
 - **Create, Import & BYO-Key Plans**: Build manually, import validated JSON, or draft with a local-only OpenAI-compatible API key (stored strictly in `localStorage`, never committed, never fabricating URLs).
 - **Shared Storage & Static Fallback**: Runs against a local Node API server sharing `data/cairn-data.json` with the MCP server, and gracefully falls back to browser `localStorage` when served as a static build.
 
+## Run Unattended with Any Coding Agent (No API Key Needed)
+
+Cairn ships with a portable **Agent Skill** (`skills/cairn-learning-plan/SKILL.md`), root agent discovery files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), and a non-interactive JSON CLI (`pnpm cairn`). Any coding agent — **Claude Code, Codex, Cursor, Gemini CLI, or OpenCode** — can install and start Cairn locally, research real resources with its own model and web access, verify every link, and import the plan unattended.
+
+Just give your coding agent a prompt like:
+> *"Use the cairn-learning-plan skill to build a learning plan for Distributed Consensus & Raft."*
+
+### Global Skill Installation (use Cairn from any folder)
+```bash
+pnpm skills:install-global
+```
+This installs `cairn-learning-plan` into `~/.agents/skills/`, `~/.claude/skills/`, and `~/.cursor/skills/` with a `.cairn-repo-path` pointer back to this repo. To keep repo-local mirrors (`.agents/skills`, `.claude/skills`, `.cursor/skills`) in sync after editing `skills/cairn-learning-plan/`, run `pnpm skills:sync`.
+
+### Non-Interactive CLI (`pnpm cairn <command>`)
+All commands emit JSON and exit `0` (ok), `1` (error), or `2` (validation/link failure). Plans imported via CLI appear automatically in any open Cairn browser tab over SSE (`/api/events`) without reloading.
+
+```bash
+pnpm cairn setup                     # install deps & build dist/ if missing
+pnpm cairn start                     # start local server in background (idempotent), prints URL
+pnpm cairn status                    # check running status, port, and plan count
+pnpm cairn stop                      # stop background server
+pnpm cairn schema                    # print LearningPlan JSON schema
+pnpm cairn validate <file.json>      # validate Zod schema + topicId/prerequisite integrity
+pnpm cairn verify-links <file.json> --write  # check YouTube oEmbed + HTTP reachability & iframe headers
+pnpm cairn import <file.json>        # validate and import into data/cairn-data.json
+pnpm cairn list                      # list all plans with progress & due SRS counts
+pnpm cairn get <planId>              # fetch full plan JSON
+pnpm cairn notes <planId>            # list notes for a plan
+pnpm cairn add-note <planId> --content "..." --timestamp 10:42
+pnpm cairn progress <planId> --topic <id> --done
+```
+
 ## Quick Start
 
 ```bash

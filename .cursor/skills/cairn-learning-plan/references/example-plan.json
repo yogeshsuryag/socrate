@@ -1,0 +1,160 @@
+{
+  "id": "example-git-internals",
+  "createdAt": "2026-12-30T00:00:00.000Z",
+  "updatedAt": "2026-12-30T00:00:00.000Z",
+  "subject": "Git Internals & Content-Addressable Storage",
+  "tagline": "Understand Git's object graph, packfiles, and merge mechanics from first principles.",
+  "level": "intermediate",
+  "weeklyHours": 4,
+  "learningStyle": "hands-on",
+  "goal": "Inspect and rebuild a minimal Git object store (blob, tree, commit) and debug complex rebases confidently.",
+  "skillTree": [
+    {
+      "id": "git-t1",
+      "title": "Blobs, Trees & Commits",
+      "summary": "Content-addressable hashing, zlib compression, and immutable snapshot graphs.",
+      "tier": "foundation",
+      "complexity": 2,
+      "estimatedHours": 2,
+      "prerequisites": [],
+      "keyConcepts": [
+        "SHA-1/SHA-256 object IDs",
+        "blob/tree/commit",
+        "plumbing vs porcelain"
+      ],
+      "completed": false
+    },
+    {
+      "id": "git-t2",
+      "title": "Refs, Branches & Merge Base",
+      "summary": "Symbolic refs, HEAD, three-way merges, and rebase commit replay.",
+      "tier": "core",
+      "complexity": 3,
+      "estimatedHours": 2,
+      "prerequisites": [
+        "git-t1"
+      ],
+      "keyConcepts": [
+        "HEAD",
+        "merge-base",
+        "reflog",
+        "cherry-pick"
+      ],
+      "completed": false
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "git-w1",
+      "weekStart": 1,
+      "weekEnd": 1,
+      "title": "Object Store & Snapshot Graph",
+      "objective": "Inspect real objects inside .git/objects and build a toy hash-object script.",
+      "estimatedHours": 2,
+      "topicIds": [
+        "git-t1"
+      ],
+      "deliverable": "Run git cat-file -p across a commit chain and write a 40-line blob writer.",
+      "completed": false
+    },
+    {
+      "id": "git-w2",
+      "weekStart": 2,
+      "weekEnd": 2,
+      "title": "Branching, Merging & Recovery",
+      "objective": "Trace merge-base resolution and recover detached commits via reflog.",
+      "estimatedHours": 2,
+      "topicIds": [
+        "git-t2"
+      ],
+      "deliverable": "Resolve a scripted 3-way conflict and recover a hard-reset branch from reflog.",
+      "completed": false
+    }
+  ],
+  "resources": [
+    {
+      "id": "git-r1",
+      "topicId": "git-t1",
+      "rank": 1,
+      "title": "Pro Git — Chapter 10: Git Internals",
+      "author": "Scott Chacon & Ben Straub",
+      "type": "reading",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain",
+      "embeddable": false,
+      "durationMinutes": 35,
+      "whyItMatters": "The canonical reference explaining .git/objects with runnable plumbing commands.",
+      "status": "not_started"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "git-ex1",
+      "topicId": "git-t1",
+      "kind": "exercise",
+      "title": "Create a Commit Using Only Plumbing Commands",
+      "prompt": "Initialize an empty repo and create a valid commit using hash-object, update-index, write-tree, and commit-tree without running git add or git commit.",
+      "successCriteria": "git log shows your commit and git fsck reports zero dangling or corrupt objects.",
+      "estimatedMinutes": 30,
+      "completed": false
+    }
+  ],
+  "srsCards": [
+    {
+      "id": "git-srs1",
+      "topicId": "git-t1",
+      "front": "What three fields does a Git commit object store besides the commit message?",
+      "back": "A pointer to the root tree hash, zero or more parent commit hashes, and author/committer metadata with timestamps.",
+      "easeFactor": 2.5,
+      "intervalDays": 0,
+      "repetitions": 0,
+      "nextReviewAt": "2026-12-30T00:00:00.000Z"
+    }
+  ],
+  "assessmentCriteria": [
+    {
+      "id": "git-ac1",
+      "topicId": "git-t1",
+      "dimension": "Object Model & Recovery",
+      "indicator": "Can inspect .git/objects directly and recover lost commits via reflog without guesswork.",
+      "evidencePrompt": "Demonstrate creating a commit with plumbing commands and recovering a hard-reset branch.",
+      "rating": "not_yet"
+    }
+  ],
+  "schedule": [
+    {
+      "id": "git-s1",
+      "day": "Mon",
+      "focus": "theory",
+      "title": "Read Pro Git Ch. 10 Plumbing & Porcelain",
+      "minutes": 45,
+      "topicId": "git-t1",
+      "completed": false
+    },
+    {
+      "id": "git-s2",
+      "day": "Wed",
+      "focus": "practice",
+      "title": "Plumbing-only commit exercise",
+      "minutes": 60,
+      "topicId": "git-t1",
+      "completed": false
+    },
+    {
+      "id": "git-s3",
+      "day": "Fri",
+      "focus": "review",
+      "title": "SM-2 review + reflog recovery drill",
+      "minutes": 35,
+      "topicId": "git-t2",
+      "completed": false
+    },
+    {
+      "id": "git-s4",
+      "day": "Sun",
+      "focus": "rest",
+      "title": "Rest & light synthesis",
+      "minutes": 15,
+      "completed": false
+    }
+  ]
+}

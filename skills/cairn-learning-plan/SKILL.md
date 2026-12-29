@@ -1,42 +1,93 @@
 ---
 name: cairn-learning-plan
-description: Build a verified, structured learning plan JSON for Cairn (skill tree, timed roadmap, ranked verified resources, practice/SRS, rubric, and weekly schedule) and save it via Cairn's MCP server or JSON import.
+description: Unattended workflow for any coding agent (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) to install and start Cairn locally, research real resources with the agent's own model and web search (no API key needed), validate and verify every link with the Cairn CLI, import the finished learning plan, and return the local URL.
 ---
 
-# Cairn Learning Plan Authoring Skill
+# Cairn Learning Plan — Unattended Coding-Agent Skill
 
-Use this skill whenever the user wants a new structured learning plan inside **Cairn**.
+Use this skill whenever the user asks you to build a structured learning plan, curriculum, skill tree, or study workspace in **Cairn**—even if they only give you a subject name.
 
-## 1. Gather the 5 Inputs
+**Core principle:** Do all curriculum design and web research with your own model and web tools. Never ask the user for an OpenAI/LLM API key, and never interrupt the user for missing preferences when sensible defaults apply.
 
-Confirm or infer from the user:
-1. **subject** — What they want to learn (e.g. "LLM Systems & Transformer Internals")
-2. **level** — `beginner` | `intermediate` | `advanced`
-3. **weeklyHours** — Realistic weekly study budget (e.g. `5` or `6`)
-4. **learningStyle** — `visual` | `auditory` | `hands-on` | `reading`
-5. **goal** — Concrete, observable outcome they want to achieve
+## 0. Locate the Cairn repository
 
-## 2. Verify Every Resource URL Before Including It
+- If you are already inside the Cairn repo (contains `package.json` with `"cairn": "tsx cli/cairn.ts"`), run commands here.
+- If this skill was installed globally, read the sibling file `.cairn-repo-path` beside this `SKILL.md` (or check `CAIRN_REPO_PATH`) and `cd` into that directory before running `pnpm cairn` commands.
 
-**Never fabricate or guess a YouTube ID or reading URL.**
-- **YouTube videos**: Verify each candidate 11-character video ID with YouTube oEmbed:
-  `GET https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json`
-  Include `youtubeId` and `embeddable: true` only when oEmbed returns HTTP 200.
-- **Readings / Docs / Projects**: Run an HTTP HEAD/GET check and confirm HTTP 200.
-  Set `embeddable: true` only when neither `X-Frame-Options: DENY/SAMEORIGIN` nor `CSP frame-ancestors 'none'/'self'` blocks framing; otherwise set `embeddable: false` so Cairn shows a one-click external launch card.
-- If you cannot verify a link, leave `url: ""`, omit `youtubeId`, and set `needsVerification: true`.
+## 1. Defaults (proceed immediately from just a subject)
 
-## 3. Produce All 6 Curriculum Outputs
+If the user omitted any field, apply these defaults without stopping to ask:
 
-Construct a single JSON object matching `LearningPlanSchema` in `shared/schema.ts`:
-1. `skillTree`: 4–8 `TopicNode` items across tiers (`foundation`, `core`, `applied`, `mastery`) with `complexity` (1–5), `estimatedHours`, `prerequisites` (array of topic IDs), and `keyConcepts`.
-2. `roadmap`: Timed weekly `Milestone` blocks whose `estimatedHours` fit `weeklyHours`, each with a concrete `deliverable`.
-3. `resources`: Ranked playlist (`rank: 1..N`) mixing `video`, `reading`, `interactive`, and `project` items linked to `topicId`, with `whyItMatters`.
-4. `exercises` & `srsCards`: Practical `exercise`, `scenario`, and `checkpoint` prompts with `successCriteria`, plus SM-2 `srsCards` (`easeFactor: 2.5`, `intervalDays: 0`, `repetitions: 0`, `nextReviewAt` set to current ISO timestamp).
-5. `assessmentCriteria`: Observable rubric dimensions with `indicator`, `evidencePrompt`, and initial `rating: "not_yet"`.
-6. `schedule`: Mon–Sun `ScheduleBlock` entries balancing `theory`, `practice`, `review`, and `rest` within `weeklyHours`.
+| Field | Default |
+|---|---|
+| `subject` | Required — inferred from user request |
+| `level` | `"intermediate"` (`"beginner"` if they say "from scratch" / "new to"; `"advanced"` if they ask for internals/frontier) |
+| `weeklyHours` | `6` |
+| `learningStyle` | `"hands-on"` (options: `"visual"`, `"auditory"`, `"hands-on"`, `"reading"`) |
+| `goal` | `"Build practical working mastery of <subject> through verified lectures, readings, and a concrete capstone project."` |
+| `totalWeeks` | `4` (scale to `6–8` for broad subjects or `< 5` hrs/week) |
 
-## 4. Save Into Cairn
+## 2. Ensure Cairn is installed and running locally (unattended)
 
-- **Via MCP server**: Call `upsert_plan` with `{ planJson: JSON.stringify(plan) }`.
-- **Without MCP**: Give the user the JSON file to import via **New Plan → Import JSON**.
+Run these non-interactive JSON commands from the Cairn repo root:
+
+```bash
+pnpm -s cairn setup
+pnpm -s cairn start
+```
+
+- `setup` installs dependencies and builds `dist/` only if missing.
+- `start` is idempotent: if Cairn is already running, it returns the existing URL without error; otherwise it starts the local server in the background and waits until `/api/health` passes.
+- Save the returned `appUrl` (default `http://127.0.0.1:3456/app`) to report at the end.
+
+## 3. Build the 6-part curriculum using your own model + web access
+
+Read `references/schema.json` and `references/example-plan.json` beside this `SKILL.md` (or run `pnpm -s cairn schema`). Design all six sections tailored to `subject`, `level`, `weeklyHours`, `learningStyle`, and `goal`:
+
+1. **Prerequisite Skill Tree (`skillTree`)**: 5–8 topic nodes across `foundation`, `core`, `applied`, and `mastery` tiers with explicit `prerequisites` IDs, `complexity` (1–5), `estimatedHours`, `keyConcepts`, and `completed: false`.
+2. **Timed Weekly Roadmap (`roadmap`)**: 3–6 weekly milestones (`weekStart`, `weekEnd`, `title`, `objective`, `estimatedHours`, `topicIds`, `deliverable`) sized realistically to `weeklyHours`.
+3. **Ranked Real Resources (`resources`)**: 6–10 real, currently live resources (`video`, `reading`, `interactive`, `project`) ranked `1..N` and linked to valid `topicId`s:
+   - Prefer real, well-known **YouTube lectures/talks** (11-char `youtubeId` + `https://www.youtube.com/watch?v=<id>`) so they play embedded inside Cairn's Study Studio with timestamped note-taking.
+   - Pair with authoritative **readings, papers, docs, or interactive labs** from real URLs you verified via web search/fetch.
+   - Never invent or guess a YouTube ID or URL.
+4. **Practice Exercises & SM-2 Spaced Repetition (`exercises`, `srsCards`)**:
+   - 3–6 hands-on `exercises` (`"exercise"`, `"scenario"`, or `"checkpoint"`) with concrete `prompt`, `successCriteria`, and `estimatedMinutes`.
+   - 5–8 `srsCards` with sharp `front`/`back` Q&A, `intervalDays: 0`, `easeFactor: 2.5`, `repetitions: 0`, `nextReviewAt` set to today's ISO timestamp.
+5. **Progress Checkpoints & Self-Assessment Rubric (`assessmentCriteria`)**:
+   - 4–6 concrete `assessmentCriteria` with `dimension`, `indicator`, `evidencePrompt`, and initial `rating: "not_yet"`.
+6. **Balanced Weekly Schedule (`schedule`)**:
+   - 5–7 `schedule` blocks across `Mon`–`Sun` summing close to `weeklyHours * 60` minutes, balanced across `theory`, `practice`, `review`, and `rest`, all with `completed: false`.
+
+## 4. Validate, verify every link, and fix failures automatically
+
+Write the plan to a temporary JSON file (e.g. `/tmp/cairn-plan-<slug>.json`) and run:
+
+```bash
+pnpm -s cairn validate /tmp/cairn-plan-<slug>.json
+pnpm -s cairn verify-links /tmp/cairn-plan-<slug>.json --write
+```
+
+- If `validate` exits `2`: inspect the JSON `issues` array (schema errors or broken `topicId` / `prerequisites` references), fix the JSON file, and re-run until exit `0`.
+- If `verify-links` exits `2`: inspect every item in `results` where `ok: false` (dead URL, 404, or YouTube video whose oEmbed failed / disabled embedding). Search for a real working replacement, update the JSON file, and re-run `pnpm -s cairn verify-links <file> --write` until exit `0`.
+- `--write` automatically populates accurate `embeddable: true | false` flags (from `X-Frame-Options` / `Content-Security-Policy`) and normalized `youtubeId` fields.
+
+## 5. Import into Cairn and verify live sync
+
+```bash
+pnpm -s cairn import /tmp/cairn-plan-<slug>.json
+```
+
+- `import` validates and writes atomically to the shared `data/cairn-data.json` store.
+- If Cairn is open in the user's browser, the app receives the new plan automatically over `/api/events` (SSE) with **no manual reload**.
+- Optional follow-up commands for ongoing study:
+  - `pnpm -s cairn list` / `pnpm -s cairn get <planId>`
+  - `pnpm -s cairn add-note <planId> --topic <id> --resource <id> --timestamp 10:42 --content "..."`
+  - `pnpm -s cairn progress <planId> --topic <id> --done`
+  - `pnpm -s cairn progress <planId> --srs <cardId> --quality good`
+
+## 6. Report to the user
+
+End with a concise summary containing:
+- The plan title, level, weekly hours, and counts (topics, verified resources, SRS cards, weekly milestones).
+- How many links passed verification (and any non-embeddable readings marked for one-click external open).
+- The local URL to open Cairn right away (e.g. `http://127.0.0.1:3456/app`).

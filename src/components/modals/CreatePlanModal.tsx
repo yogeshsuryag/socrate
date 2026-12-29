@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, KeyRound, Plus, Sparkles, Upload } from "lucide-react";
+import { AlertCircle, Check, Copy, KeyRound, Plus, Sparkles, Terminal, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   LearningPlanSchema,
@@ -53,6 +53,8 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
   const [learningStyle, setLearningStyle] = useState<LearningStyle>("hands-on");
   const [goal, setGoal] = useState("");
   const [topicsRaw, setTopicsRaw] = useState("Foundations & Mental Models\nCore Architecture\nHands-on Project");
+
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   // JSON import state
   const [jsonText, setJsonText] = useState("");
@@ -238,21 +240,38 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
     }
   };
 
+  const agentPrompt = `Use the cairn-learning-plan skill to create a complete, link-verified learning plan in Cairn for "${subject.trim() || "Distributed Consensus & Raft"}" (level: ${level}, ${weeklyHours || "6"} hrs/week, style: ${learningStyle}${goal.trim() ? `, goal: ${goal.trim()}` : ""}). Start Cairn locally if needed, validate and verify all links with pnpm cairn, import the plan, and share the local URL.`;
+
+  const handleCopyAgentPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(agentPrompt);
+      setCopiedPrompt(true);
+      toast.success("Prompt copied — paste into Claude Code, Codex, Cursor, Gemini CLI, or OpenCode.");
+      setTimeout(() => setCopiedPrompt(false), 2000);
+    } catch {
+      toast.error("Could not copy automatically — select and copy the prompt text.");
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create or Import Learning Plan</DialogTitle>
           <DialogDescription>
-            Build a structured curriculum manually, import a verified JSON plan from an agent, or draft with your own local API key.
+            Hand a one-line prompt to your coding agent (no API key needed), build manually, import JSON, or optionally use a local API key.
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="manual" className="mt-4 flex flex-col gap-4">
-          <TabsList className="w-full justify-start">
+        <Tabs defaultValue="agent" className="mt-4 flex flex-col gap-4">
+          <TabsList className="w-full flex-wrap justify-start">
+            <TabsTrigger value="agent">
+              <Terminal />
+              Coding Agent
+            </TabsTrigger>
             <TabsTrigger value="manual">
               <Plus />
-              Manual Builder
+              Manual
             </TabsTrigger>
             <TabsTrigger value="import">
               <Upload />
@@ -260,9 +279,58 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
             </TabsTrigger>
             <TabsTrigger value="byo">
               <Sparkles />
-              BYO API Key
+              API Key (Optional)
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="agent" className="flex flex-col gap-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Run Cairn unattended with Claude Code, Codex, Cursor, Gemini CLI, or OpenCode. Your agent uses its own model and web search—no API key required—and new plans appear here automatically without reloading.
+            </p>
+            <FieldGroup>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="agent-subject">Subject</FieldLabel>
+                  <Input
+                    id="agent-subject"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="e.g. Distributed Consensus & Raft"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="agent-goal">Goal (optional)</FieldLabel>
+                  <Input
+                    id="agent-goal"
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                    placeholder="e.g. Build a working Raft node in Go"
+                  />
+                </Field>
+              </div>
+              <Field>
+                <FieldLabel htmlFor="agent-prompt-box">Prompt for your coding agent</FieldLabel>
+                <Textarea
+                  id="agent-prompt-box"
+                  readOnly
+                  value={agentPrompt}
+                  className="min-h-28 font-mono text-xs"
+                />
+                <FieldDescription>
+                  Works inside this repo automatically, or from any folder after running <code>pnpm skills:install-global</code>.
+                </FieldDescription>
+              </Field>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                  Close
+                </Button>
+                <Button type="button" onClick={handleCopyAgentPrompt}>
+                  {copiedPrompt ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+                  {copiedPrompt ? "Copied" : "Copy Prompt"}
+                </Button>
+              </div>
+            </FieldGroup>
+          </TabsContent>
 
           <TabsContent value="manual">
             <form onSubmit={handleManualCreate}>

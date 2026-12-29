@@ -35,6 +35,10 @@ export class CairnStore {
     this.filePath = filePath;
   }
 
+  getFilePath(): string {
+    return this.filePath;
+  }
+
   read(): StoreData {
     if (!fs.existsSync(this.filePath)) {
       const seeded = getDefaultData();
