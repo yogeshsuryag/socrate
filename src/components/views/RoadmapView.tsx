@@ -1,8 +1,6 @@
-import { CalendarRange, CheckCircle2, Circle, Clock, Target } from "lucide-react";
+import { CalendarRange, CheckCircle2, Circle, Target } from "lucide-react";
 import type { LearningPlan } from "@shared/schema";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
@@ -27,87 +25,80 @@ export function RoadmapView({ plan, onToggleMilestone }: RoadmapViewProps) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-secondary/45 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-          <span className="font-mono text-foreground">
-            {totalWeeks} {totalWeeks === 1 ? "week" : "weeks"} planned
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground tabular-nums">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-medium text-foreground">
+            {totalWeeks} {totalWeeks === 1 ? "week" : "weeks"}
           </span>
-          <span>·</span>
-          <span className="font-mono text-foreground">{plan.weeklyHours} hrs/week pace</span>
-          <span>·</span>
-          <span className="font-mono text-foreground">{totalHours} total estimated hrs</span>
+          <span aria-hidden="true">·</span>
+          <span>{plan.weeklyHours} hrs/week pace</span>
+          <span aria-hidden="true">·</span>
+          <span>{totalHours} estimated hrs</span>
         </div>
-        <Badge variant="outline" className="font-mono">
-          {plan.roadmap.filter((m) => m.completed).length}/{plan.roadmap.length} milestones complete
-        </Badge>
+        <span>
+          {plan.roadmap.filter((m) => m.completed).length} of {plan.roadmap.length} milestones complete
+        </span>
       </div>
 
-      <div className="relative flex flex-col gap-4 pl-4 before:absolute before:left-[7px] before:top-3 before:bottom-3 before:w-px before:bg-border">
-        {plan.roadmap.map((milestone, index) => (
+      <div className="relative flex flex-col gap-5 pl-5 before:absolute before:left-[7px] before:top-3 before:bottom-3 before:w-px before:bg-border">
+        {plan.roadmap.map((milestone) => (
           <div key={milestone.id} className="relative">
             <span
               className={cn(
-                "absolute -left-4 top-5 flex size-3.5 items-center justify-center rounded-full border-2 bg-background",
+                "absolute -left-5 top-5 flex size-3.5 items-center justify-center rounded-full border-2 bg-background",
                 milestone.completed ? "border-success bg-success" : "border-primary"
               )}
             />
-            <Card className="cairn-card-hover">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={milestone.completed ? "success" : "secondary"} className="font-mono">
-                        Week {milestone.weekStart}
-                        {milestone.weekEnd > milestone.weekStart ? `–${milestone.weekEnd}` : ""}
-                      </Badge>
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                        <Clock className="size-3" />
-                        {milestone.estimatedHours}h
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        Milestone {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <CardTitle className="text-lg">{milestone.title}</CardTitle>
-                    <CardDescription>{milestone.objective}</CardDescription>
+            <div className="cairn-card-hover flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                    <span className="font-medium text-primary">
+                      Week {milestone.weekStart}
+                      {milestone.weekEnd > milestone.weekStart ? `–${milestone.weekEnd}` : ""}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{milestone.estimatedHours} hrs</span>
                   </div>
-                  <Button
-                    variant={milestone.completed ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={() => onToggleMilestone(milestone.id, !milestone.completed)}
-                  >
-                    {milestone.completed ? (
-                      <CheckCircle2 data-icon="inline-start" className="text-success" />
-                    ) : (
-                      <Circle data-icon="inline-start" />
-                    )}
-                    {milestone.completed ? "Completed" : "Mark Done"}
-                  </Button>
+                  <h3 className="text-base font-semibold text-foreground">{milestone.title}</h3>
+                  <p className="text-sm text-muted-foreground">{milestone.objective}</p>
                 </div>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <div className="flex items-start gap-2 rounded-md border border-border bg-secondary/40 p-3 text-xs">
-                  <Target className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                  <div>
-                    <span className="font-medium text-foreground">Deliverable: </span>
-                    <span className="text-muted-foreground">{milestone.deliverable}</span>
-                  </div>
+                <Button
+                  variant={milestone.completed ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => onToggleMilestone(milestone.id, !milestone.completed)}
+                >
+                  {milestone.completed ? (
+                    <CheckCircle2 data-icon="inline-start" className="text-success" />
+                  ) : (
+                    <Circle data-icon="inline-start" />
+                  )}
+                  {milestone.completed ? "Completed" : "Mark Done"}
+                </Button>
+              </div>
+
+              <div className="flex items-start gap-2 rounded-lg bg-secondary/55 px-3.5 py-2.5 text-sm">
+                <Target className="mt-0.5 size-4 shrink-0 text-primary" />
+                <div>
+                  <span className="font-medium text-foreground">Deliverable: </span>
+                  <span className="text-muted-foreground">{milestone.deliverable}</span>
                 </div>
-                {milestone.topicIds.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {milestone.topicIds.map((tid) => {
-                      const topic = topicMap.get(tid);
-                      return (
-                        <Badge key={tid} variant={topic?.completed ? "success" : "outline"}>
-                          {topic?.title ?? tid}
-                        </Badge>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              </div>
+
+              {milestone.topicIds.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  {milestone.topicIds.map((tid) => {
+                    const topic = topicMap.get(tid);
+                    return (
+                      <span key={tid} className={cn(topic?.completed && "text-success font-medium")}>
+                        {topic?.title ?? tid}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         ))}
       </div>

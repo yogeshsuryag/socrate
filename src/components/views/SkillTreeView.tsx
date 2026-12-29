@@ -1,10 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Circle, GitBranch, PlayCircle } from "lucide-react";
 import type { LearningPlan, SkillTier, TopicNode } from "@shared/schema";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 interface SkillTreeViewProps {
@@ -13,11 +10,11 @@ interface SkillTreeViewProps {
   onOpenResourceInStudio: (resourceId: string) => void;
 }
 
-const TIERS: { id: SkillTier; label: string; subtitle: string }[] = [
-  { id: "foundation", label: "01 · Foundations", subtitle: "First principles & prerequisites" },
-  { id: "core", label: "02 · Core Mechanics", subtitle: "Essential architecture & math" },
-  { id: "applied", label: "03 · Applied Systems", subtitle: "Implementation & debugging" },
-  { id: "mastery", label: "04 · Mastery", subtitle: "Production trade-offs & frontier" },
+const TIERS: { id: SkillTier; step: string; label: string; subtitle: string }[] = [
+  { id: "foundation", step: "01", label: "Foundations", subtitle: "First principles and prerequisites" },
+  { id: "core", step: "02", label: "Core Mechanics", subtitle: "Essential architecture and math" },
+  { id: "applied", step: "03", label: "Applied Systems", subtitle: "Implementation and debugging" },
+  { id: "mastery", step: "04", label: "Mastery", subtitle: "Production trade-offs and frontier" },
 ];
 
 export function SkillTreeView({
@@ -57,31 +54,29 @@ export function SkillTreeView({
   }, [plan.resources, selectedTopic]);
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      {/* Layered Progression Graph */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Clean Tier Grid without heavy double-nested boxes */}
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {TIERS.map((tier) => {
           const nodes = plan.skillTree.filter((t) => t.tier === tier.id);
           if (nodes.length === 0) return null;
           return (
-            <Card key={tier.id} className="flex flex-col">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="font-mono text-xs tracking-tight text-primary">
-                    {tier.label}
-                  </CardTitle>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {nodes.filter((n) => n.completed).length}/{nodes.length}
-                  </span>
+            <div key={tier.id} className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-2 border-b border-border pb-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xs font-medium text-primary tabular-nums">{tier.step}</span>
+                  <h2 className="text-sm font-semibold text-foreground">{tier.label}</h2>
                 </div>
-                <CardDescription className="text-xs">{tier.subtitle}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2.5">
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {nodes.filter((n) => n.completed).length}/{nodes.length}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
                 {nodes.map((node) => {
                   const isSelected = selectedTopic?.id === node.id;
                   const isPrereq = prereqSet.has(node.id);
                   const isUnlocked = unlockedBySelected.has(node.id);
-                  const prereqsMet = node.prerequisites.every((pid) => topicMap.get(pid)?.completed);
 
                   return (
                     <div
@@ -96,18 +91,18 @@ export function SkillTreeView({
                         }
                       }}
                       className={cn(
-                        "cairn-card-hover flex flex-col gap-2 rounded-lg border p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                        "cairn-card-hover flex flex-col gap-2 rounded-xl border p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
                         isSelected
-                          ? "border-primary bg-secondary/90"
+                          ? "border-primary bg-secondary/80"
                           : isPrereq
                           ? "border-warning/60 bg-warning/5"
                           : isUnlocked
                           ? "border-success/60 bg-success/5"
-                          : "border-border bg-background/60"
+                          : "border-border bg-card"
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2">
+                        <div className="flex items-start gap-2.5">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -127,12 +122,12 @@ export function SkillTreeView({
                             {node.title}
                           </span>
                         </div>
-                        <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                           {node.estimatedHours}h
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
+                      <div className="flex items-center justify-between gap-2 pl-6.5 text-xs text-muted-foreground">
                         <div className="flex items-center gap-1" title={`Complexity ${node.complexity}/5`}>
                           {Array.from({ length: 5 }).map((_, i) => (
                             <span
@@ -143,128 +138,106 @@ export function SkillTreeView({
                               )}
                             />
                           ))}
-                          <span className="ml-1 font-mono text-xs text-muted-foreground">
-                            L{node.complexity}
-                          </span>
+                          <span className="ml-1 tabular-nums">Level {node.complexity}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          {isPrereq && <Badge variant="warning">Prerequisite</Badge>}
-                          {isUnlocked && <Badge variant="success">Unlocks next</Badge>}
-                          {!prereqsMet && !node.completed && !isPrereq && !isUnlocked && (
-                            <Badge variant="outline">Needs prereq</Badge>
-                          )}
-                        </div>
+                        {isPrereq && <span className="font-medium text-warning">Prerequisite</span>}
+                        {isUnlocked && <span className="font-medium text-success">Unlocks next</span>}
                       </div>
                     </div>
                   );
                 })}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>
 
       {/* Right Inspector */}
       {selectedTopic && (
-        <Card className="h-fit lg:sticky lg:top-20">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <Badge variant="secondary" className="font-mono capitalize">
-                {selectedTopic.tier}
-              </Badge>
-              <span className="font-mono text-xs text-muted-foreground">
-                Complexity {selectedTopic.complexity}/5 · {selectedTopic.estimatedHours}h
-              </span>
+        <aside className="flex h-fit flex-col gap-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+              <span className="font-medium capitalize text-primary">{selectedTopic.tier}</span>
+              <span>Complexity {selectedTopic.complexity}/5 · {selectedTopic.estimatedHours}h</span>
             </div>
-            <CardTitle className="text-lg">{selectedTopic.title}</CardTitle>
-            <CardDescription>{selectedTopic.summary}</CardDescription>
-          </CardHeader>
-          <Separator />
-          <CardContent className="flex flex-col gap-4 pt-4">
-            {/* Prerequisites */}
-            <div className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-xs font-medium tracking-tight text-muted-foreground">
-                <GitBranch className="size-3.5" />
-                Prerequisites
-              </span>
-              {selectedTopic.prerequisites.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedTopic.prerequisites.map((pid) => {
-                    const p = topicMap.get(pid);
-                    return (
-                      <button
-                        key={pid}
-                        type="button"
-                        onClick={() => setSelectedId(pid)}
-                        className="cairn-press inline-flex items-center gap-1 rounded-sm border border-border bg-secondary px-2 py-1 text-xs hover:border-primary cursor-pointer"
-                      >
-                        {p?.completed ? (
-                          <CheckCircle2 className="size-3 text-success" />
-                        ) : (
-                          <Circle className="size-3 text-muted-foreground" />
-                        )}
-                        {p?.title ?? pid}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">Entry point — no prerequisites required.</p>
-              )}
-            </div>
+            <h3 className="text-lg font-semibold text-foreground">{selectedTopic.title}</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">{selectedTopic.summary}</p>
+          </div>
 
-            {/* Key Concepts */}
-            {selectedTopic.keyConcepts.length > 0 && (
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium tracking-tight text-muted-foreground">
-                  Key Concepts
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedTopic.keyConcepts.map((concept) => (
-                    <Badge key={concept} variant="outline" className="font-mono text-xs">
-                      {concept}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Linked Resources */}
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium tracking-tight text-muted-foreground">
-                Linked Resources ({selectedResources.length})
-              </span>
-              {selectedResources.length > 0 ? (
-                <div className="flex flex-col gap-1.5">
-                  {selectedResources.map((r) => (
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <GitBranch className="size-3.5" />
+              Prerequisites
+            </span>
+            {selectedTopic.prerequisites.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedTopic.prerequisites.map((pid) => {
+                  const p = topicMap.get(pid);
+                  return (
                     <button
-                      key={r.id}
+                      key={pid}
                       type="button"
-                      onClick={() => onOpenResourceInStudio(r.id)}
-                      className="cairn-press flex items-center justify-between gap-2 rounded-md border border-border bg-background/70 px-3 py-2 text-left text-xs hover:border-primary cursor-pointer"
+                      onClick={() => setSelectedId(pid)}
+                      className="cairn-press inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <PlayCircle className="size-3.5 shrink-0 text-primary" />
-                        <span className="truncate font-medium">{r.title}</span>
-                      </span>
-                      <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                      {p?.completed ? (
+                        <CheckCircle2 className="size-3 text-success" />
+                      ) : (
+                        <Circle className="size-3 text-muted-foreground" />
+                      )}
+                      {p?.title ?? pid}
                     </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">No resources attached to this node yet.</p>
-              )}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Entry point — no prerequisites required.</p>
+            )}
+          </div>
 
-            <Button
-              variant={selectedTopic.completed ? "secondary" : "default"}
-              onClick={() => onToggleTopic(selectedTopic.id, !selectedTopic.completed)}
-            >
-              <CheckCircle2 data-icon="inline-start" />
-              {selectedTopic.completed ? "Marked Mastered" : "Mark Topic Mastered"}
-            </Button>
-          </CardContent>
-        </Card>
+          {selectedTopic.keyConcepts.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-medium text-muted-foreground">Key concepts</span>
+              <p className="text-sm leading-relaxed text-foreground">
+                {selectedTopic.keyConcepts.join(" · ")}
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">
+              Linked resources ({selectedResources.length})
+            </span>
+            {selectedResources.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                {selectedResources.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => onOpenResourceInStudio(r.id)}
+                    className="cairn-press flex items-center justify-between gap-2 rounded-lg bg-secondary/70 px-3 py-2 text-left text-xs font-medium text-foreground hover:bg-secondary cursor-pointer"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <PlayCircle className="size-3.5 shrink-0 text-primary" />
+                      <span className="truncate">{r.title}</span>
+                    </span>
+                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">No resources linked to this topic yet.</p>
+            )}
+          </div>
+
+          <Button
+            variant={selectedTopic.completed ? "secondary" : "default"}
+            onClick={() => onToggleTopic(selectedTopic.id, !selectedTopic.completed)}
+          >
+            <CheckCircle2 data-icon="inline-start" />
+            {selectedTopic.completed ? "Completed" : "Mark Topic Complete"}
+          </Button>
+        </aside>
       )}
     </div>
   );

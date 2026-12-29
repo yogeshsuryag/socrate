@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  NotebookPen,
   Pin,
   Play,
   PlayCircle,
@@ -18,12 +19,9 @@ import { toast } from "sonner";
 import type { LearningPlan, Note, Resource, ResourceStatus, ResourceType } from "@shared/schema";
 import { exportNotesToMarkdown, formatTimestamp, parseTimestamp } from "@shared/srs";
 import { YouTubePlayer, type YouTubePlayerHandle } from "./YouTubePlayer";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -103,7 +101,7 @@ export function StudioView({
   const handlePinTimestamp = () => {
     const t = playerRef.current?.getCurrentTime() ?? liveSeconds;
     setTimestampInput(formatTimestamp(t));
-    toast.success(`Pinned timestamp @ ${formatTimestamp(t)}`);
+    toast.success(`Pinned @ ${formatTimestamp(t)}`);
   };
 
   const handleSaveNote = async (e: React.FormEvent) => {
@@ -141,7 +139,7 @@ export function StudioView({
     const md = exportNotesToMarkdown(plan, notes);
     if (copyOnly) {
       navigator.clipboard?.writeText(md);
-      toast.success("Markdown notes copied to clipboard");
+      toast.success("Markdown notes copied");
       return;
     }
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
@@ -155,30 +153,29 @@ export function StudioView({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[290px_minmax(0,1fr)_330px]">
-      {/* Left: Ranked Resource Playlist */}
-      <Card className="order-2 flex flex-col overflow-hidden xl:order-1">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-sm font-medium">Ranked Playlist</CardTitle>
-            <span className="font-mono text-xs text-muted-foreground">
-              {plan.resources.filter((r) => r.status === "completed").length}/{plan.resources.length}
-            </span>
-          </div>
-          <ToggleGroup
-            type="single"
-            value={typeFilter}
-            onValueChange={(v) => v && setTypeFilter(v)}
-            className="w-full justify-start"
-          >
-            <ToggleGroupItem value="all">All</ToggleGroupItem>
-            <ToggleGroupItem value="video">Video</ToggleGroupItem>
-            <ToggleGroupItem value="reading">Read</ToggleGroupItem>
-            <ToggleGroupItem value="project">Build</ToggleGroupItem>
-          </ToggleGroup>
-        </CardHeader>
-        <Separator />
-        <div className="flex max-h-[620px] flex-col gap-1.5 overflow-y-auto p-2.5">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[270px_minmax(0,1fr)_310px]">
+      {/* Left (order-2 on mobile so video sits near top): Ranked Playlist */}
+      <aside className="order-2 flex flex-col gap-3 xl:order-1 xl:border-r xl:border-border xl:pr-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">Playlist</h2>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {plan.resources.filter((r) => r.status === "completed").length} of {plan.resources.length} done
+          </span>
+        </div>
+
+        <ToggleGroup
+          type="single"
+          value={typeFilter}
+          onValueChange={(v) => v && setTypeFilter(v)}
+          className="w-full justify-start"
+        >
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="video">Video</ToggleGroupItem>
+          <ToggleGroupItem value="reading">Read</ToggleGroupItem>
+          <ToggleGroupItem value="project">Build</ToggleGroupItem>
+        </ToggleGroup>
+
+        <div className="cairn-scroll flex max-h-[580px] flex-col gap-1 overflow-y-auto pr-1">
           {filteredResources.map((res) => {
             const Icon = TYPE_ICON[res.type];
             const isSelected = activeResource?.id === res.id;
@@ -187,10 +184,8 @@ export function StudioView({
               <div
                 key={res.id}
                 className={cn(
-                  "group flex items-start gap-2.5 rounded-md border p-2.5 transition-colors",
-                  isSelected
-                    ? "border-primary/45 bg-secondary/90"
-                    : "border-transparent bg-transparent hover:border-border hover:bg-secondary/45"
+                  "flex items-start gap-2.5 rounded-lg p-2.5 transition-colors",
+                  isSelected ? "bg-secondary" : "hover:bg-secondary/50"
                 )}
               >
                 <button
@@ -210,18 +205,14 @@ export function StudioView({
                 <button
                   type="button"
                   onClick={() => onSelectResource(res.id)}
-                  className="flex min-w-0 flex-1 flex-col gap-1 text-left cursor-pointer"
+                  className="flex min-w-0 flex-1 flex-col gap-0.5 text-left cursor-pointer"
                 >
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      #{String(res.rank).padStart(2, "0")}
-                    </span>
-                    <Icon className="size-3.5 shrink-0 text-primary" />
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {res.durationMinutes}m
-                    </span>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                    <span>{res.rank}.</span>
+                    <Icon className={cn("size-3.5 shrink-0", isSelected && "text-primary")} />
+                    <span>{res.durationMinutes} min</span>
                   </div>
-                  <p className="line-clamp-2 text-xs font-medium leading-snug text-foreground">
+                  <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
                     {res.title}
                   </p>
                   {topic && (
@@ -236,13 +227,13 @@ export function StudioView({
           {filteredResources.length === 0 && (
             <Empty
               title="No matching resources"
-              description="Switch the filter above to view videos, readings, or projects."
+              description="Try another filter to view videos, readings, or projects."
             />
           )}
         </div>
-      </Card>
+      </aside>
 
-      {/* Center: Embedded Player / In-App Reader */}
+      {/* Center (order-1 on mobile so video is immediately visible): Media Bench */}
       <div className="order-1 flex flex-col gap-4 xl:order-2">
         {activeResource ? (
           <>
@@ -254,15 +245,15 @@ export function StudioView({
                 onTimeTick={setLiveSeconds}
               />
             ) : activeResource.embeddable && activeResource.url ? (
-              <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
-                <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/60 px-3.5 py-2">
+              <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+                <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/50 px-3.5 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <BookOpen className="size-4 shrink-0 text-primary" />
-                    <span className="truncate font-mono text-xs text-muted-foreground">
+                    <span className="truncate text-xs text-muted-foreground">
                       {activeResource.url}
                     </span>
                   </div>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="ghost" size="sm" asChild>
                     <a href={activeResource.url} target="_blank" rel="noreferrer">
                       <ExternalLink data-icon="inline-start" />
                       Open tab
@@ -277,22 +268,20 @@ export function StudioView({
                 />
               </div>
             ) : (
-              <Card className="bg-secondary/35">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{activeResource.type}</Badge>
-                    <Badge variant="secondary">Opens externally</Badge>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {activeResource.durationMinutes} min
-                    </span>
-                  </div>
-                  <CardTitle className="text-xl">{activeResource.title}</CardTitle>
-                  <CardDescription>
-                    {activeResource.author ? `By ${activeResource.author}. ` : ""}
-                    This publisher blocks inline framing, so Cairn links straight to the canonical source without rehosting content.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col gap-4 rounded-xl border border-border bg-secondary/40 p-6">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                  <span className="font-medium capitalize text-primary">{activeResource.type}</span>
+                  <span>·</span>
+                  <span>{activeResource.durationMinutes} min</span>
+                  <span>·</span>
+                  <span>Opens externally</span>
+                </div>
+                <h2 className="text-xl font-semibold text-foreground">{activeResource.title}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {activeResource.author ? `By ${activeResource.author}. ` : ""}
+                  This publisher blocks inline framing, so Cairn links directly to the original page.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   {activeResource.url ? (
                     <Button asChild>
                       <a href={activeResource.url} target="_blank" rel="noreferrer">
@@ -301,7 +290,7 @@ export function StudioView({
                       </a>
                     </Button>
                   ) : (
-                    <Badge variant="warning">URL needs verification</Badge>
+                    <span className="text-xs font-medium text-warning">URL needs verification</span>
                   )}
                   <Button
                     variant="outline"
@@ -315,127 +304,130 @@ export function StudioView({
                     <CheckCircle2 data-icon="inline-start" />
                     {activeResource.status === "completed" ? "Completed" : "Mark Completed"}
                   </Button>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
-            {/* Resource Details Strip */}
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">Rank #{activeResource.rank}</Badge>
-                      {activeTopic && <Badge variant="outline">{activeTopic.title}</Badge>}
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {activeResource.durationMinutes} min
-                      </span>
-                    </div>
-                    <CardTitle className="text-lg">{activeResource.title}</CardTitle>
-                    {activeResource.author && (
-                      <p className="text-xs text-muted-foreground">{activeResource.author}</p>
+            {/* Clean Borderless Resource Metadata & Rationale */}
+            <div className="flex flex-col gap-3 pt-1">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                    <span>Resource {activeResource.rank}</span>
+                    {activeTopic && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-primary">{activeTopic.title}</span>
+                      </>
                     )}
+                    <span aria-hidden="true">·</span>
+                    <span>{activeResource.durationMinutes} min</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant={activeResource.status === "completed" ? "secondary" : "default"}
-                      size="sm"
-                      onClick={() =>
-                        onUpdateResourceStatus(activeResource.id, NEXT_STATUS[activeResource.status])
-                      }
-                    >
-                      <CheckCircle2 data-icon="inline-start" />
-                      {activeResource.status === "completed"
-                        ? "Completed"
-                        : activeResource.status === "in_progress"
-                        ? "In Progress"
-                        : "Start Resource"}
-                    </Button>
-                    {activeResource.url && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={activeResource.url} target="_blank" rel="noreferrer">
-                          <ExternalLink data-icon="inline-start" />
-                          Source
-                        </a>
-                      </Button>
-                    )}
-                  </div>
+                  <h2 className="text-lg font-semibold leading-snug text-foreground">
+                    {activeResource.title}
+                  </h2>
+                  {activeResource.author && (
+                    <p className="text-xs text-muted-foreground">{activeResource.author}</p>
+                  )}
                 </div>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  <span className="font-medium text-foreground">Why it matters: </span>
-                  {activeResource.whyItMatters}
-                </p>
-                {activeTopic && activeTopic.keyConcepts.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {activeTopic.keyConcepts.map((c) => (
-                      <Badge key={c} variant="outline" className="font-mono text-xs">
-                        {c}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={activeResource.status === "completed" ? "secondary" : "default"}
+                    size="sm"
+                    onClick={() =>
+                      onUpdateResourceStatus(activeResource.id, NEXT_STATUS[activeResource.status])
+                    }
+                  >
+                    <CheckCircle2 data-icon="inline-start" />
+                    {activeResource.status === "completed"
+                      ? "Completed"
+                      : activeResource.status === "in_progress"
+                      ? "In Progress"
+                      : "Mark Complete"}
+                  </Button>
+                  {activeResource.url && (
+                    <Button variant="ghost" size="sm" asChild>
+                      <a href={activeResource.url} target="_blank" rel="noreferrer">
+                        <ExternalLink data-icon="inline-start" />
+                        Source
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {activeResource.whyItMatters}
+              </p>
+
+              {activeTopic && activeTopic.keyConcepts.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">Concepts:</span>
+                  {activeTopic.keyConcepts.map((c, idx) => (
+                    <span key={c}>
+                      {c}
+                      {idx < activeTopic.keyConcepts.length - 1 ? "," : ""}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </>
         ) : (
           <Empty
             title="No resources in this plan yet"
-            description="Add resources or import a plan JSON to study inside Cairn."
+            description="Import a plan JSON or add verified videos and readings to begin studying."
           />
         )}
       </div>
 
-      {/* Right: Timestamped Notebook */}
-      <Card className="order-3 flex flex-col overflow-hidden">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-sm font-medium">Study Notebook</CardTitle>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                title="Copy notes as Markdown"
-                aria-label="Copy notes as Markdown"
-                onClick={() => handleExportMarkdown(true)}
-              >
-                <Copy />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                title="Download Markdown notes"
-                aria-label="Download Markdown notes"
-                onClick={() => handleExportMarkdown(false)}
-              >
-                <Download />
-              </Button>
-            </div>
+      {/* Right: Clean Timestamped Notebook */}
+      <aside className="order-3 flex flex-col gap-3 xl:border-l xl:border-border xl:pl-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">Notes</h2>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7 text-muted-foreground hover:text-foreground"
+              title="Copy Markdown notes"
+              aria-label="Copy Markdown notes"
+              onClick={() => handleExportMarkdown(true)}
+            >
+              <Copy />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7 text-muted-foreground hover:text-foreground"
+              title="Download Markdown notes"
+              aria-label="Download Markdown notes"
+              onClick={() => handleExportMarkdown(false)}
+            >
+              <Download />
+            </Button>
           </div>
-          <ToggleGroup
-            type="single"
-            value={noteScope}
-            onValueChange={(v) => v && setNoteScope(v as "resource" | "all")}
-            className="w-full justify-start"
-          >
-            <ToggleGroupItem value="resource">This Resource</ToggleGroupItem>
-            <ToggleGroupItem value="all">
-              All Plan ({notes.filter((n) => n.planId === plan.id).length})
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </CardHeader>
-        <Separator />
+        </div>
 
-        {/* Composer */}
-        <form onSubmit={handleSaveNote} className="flex flex-col gap-2.5 border-b border-border bg-secondary/25 p-3.5">
+        <ToggleGroup
+          type="single"
+          value={noteScope}
+          onValueChange={(v) => v && setNoteScope(v as "resource" | "all")}
+          className="w-full justify-start"
+        >
+          <ToggleGroupItem value="resource">This Resource</ToggleGroupItem>
+          <ToggleGroupItem value="all" className="tabular-nums">
+            All ({notes.filter((n) => n.planId === plan.id).length})
+          </ToggleGroupItem>
+        </ToggleGroup>
+
+        <form onSubmit={handleSaveNote} className="flex flex-col gap-2">
           <Textarea
             value={noteDraft}
             onChange={(e) => setNoteDraft(e.target.value)}
-            placeholder="Capture a key insight, equation, or implementation detail..."
-            className="min-h-20 resize-none text-xs leading-relaxed"
+            placeholder="Write a takeaway, question, or implementation detail..."
+            className="min-h-24 resize-none text-sm leading-relaxed"
           />
           <div className="flex items-center gap-2">
             {activeResource?.youtubeId && (
@@ -445,7 +437,7 @@ export function StudioView({
                   variant="outline"
                   size="sm"
                   onClick={handlePinTimestamp}
-                  className="shrink-0"
+                  className="shrink-0 tabular-nums"
                 >
                   <Pin data-icon="inline-start" />
                   {formatTimestamp(liveSeconds)}
@@ -455,39 +447,38 @@ export function StudioView({
                   onChange={(e) => setTimestampInput(e.target.value)}
                   placeholder="MM:SS"
                   aria-label="Video timestamp"
-                  className="h-8 w-20 font-mono text-xs"
+                  className="h-8 w-20 text-xs tabular-nums"
                 />
               </>
             )}
             <Button type="submit" size="sm" disabled={savingNote || !noteDraft.trim()} className="ml-auto">
-              Save Note
+              Save
             </Button>
           </div>
         </form>
 
-        {/* Notes List */}
-        <div className="flex max-h-[430px] flex-col gap-2.5 overflow-y-auto p-3.5">
+        <div className="cairn-scroll flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pt-1">
           {visibleNotes.map((note) => {
             const res = plan.resources.find((r) => r.id === note.resourceId);
             return (
               <div
                 key={note.id}
-                className="group flex flex-col gap-1.5 rounded-md border border-border bg-background/70 p-3"
+                className="group flex flex-col gap-1.5 rounded-lg bg-secondary/55 p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     {note.timestampSec !== undefined && (
                       <button
                         type="button"
                         onClick={() => handleJumpToTimestamp(note)}
-                        className="cairn-press inline-flex items-center gap-1 rounded-sm bg-primary/12 px-1.5 py-0.5 font-mono text-xs font-medium text-primary hover:bg-primary/20 cursor-pointer"
+                        className="cairn-press inline-flex items-center gap-1 rounded-sm bg-primary/12 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums hover:bg-primary/20 cursor-pointer"
                       >
                         <Play className="size-2.5 fill-current" />
                         {formatTimestamp(note.timestampSec)}
                       </button>
                     )}
                     {noteScope === "all" && res && (
-                      <span className="max-w-[160px] truncate text-xs text-muted-foreground">
+                      <span className="max-w-[165px] truncate text-xs text-muted-foreground">
                         {res.title}
                       </span>
                     )}
@@ -501,7 +492,7 @@ export function StudioView({
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                   {note.content}
                 </p>
               </div>
@@ -509,12 +500,18 @@ export function StudioView({
           })}
           {visibleNotes.length === 0 && (
             <Empty
-              title="No notes here yet"
-              description="Pin a video timestamp or jot down a takeaway as you study."
+              icon={<NotebookPen className="size-5" />}
+              title="No notes yet"
+              description={
+                activeResource?.youtubeId
+                  ? "Pin the current video timestamp above to tie a takeaway directly to the lecture."
+                  : "Capture key concepts or questions as you work through this material."
+              }
+              className="py-8"
             />
           )}
         </div>
-      </Card>
+      </aside>
     </div>
   );
 }

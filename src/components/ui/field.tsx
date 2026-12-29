@@ -10,7 +10,7 @@ export function Field({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 }
 
 export function FieldLabel({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-xs font-medium uppercase tracking-wider text-muted-foreground", className)} {...props} />;
+  return <label className={cn("text-xs font-medium text-foreground", className)} {...props} />;
 }
 
 export function FieldDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {

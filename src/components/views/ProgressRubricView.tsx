@@ -1,7 +1,5 @@
 import type { LearningPlan, MasteryLevel } from "@shared/schema";
 import { computePlanStats } from "@shared/srs";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -25,19 +23,22 @@ export function ProgressRubricView({ plan, onRateCriterion }: ProgressRubricView
     {
       label: "Overall Mastery",
       value: `${stats.percentComplete}%`,
-      sub: `${stats.completedHours} / ${stats.totalHours} estimated hrs`,
+      sub:
+        stats.completedHours === 0
+          ? `${stats.totalHours} estimated hrs planned`
+          : `${stats.completedHours} of ${stats.totalHours} hrs completed`,
       pct: stats.percentComplete,
     },
     {
       label: "Skill Nodes",
       value: `${stats.completedTopics}/${stats.totalTopics}`,
-      sub: "Topics marked mastered",
+      sub: "Topics mastered",
       pct: stats.totalTopics ? Math.round((stats.completedTopics / stats.totalTopics) * 100) : 0,
     },
     {
       label: "Playlist Resources",
       value: `${stats.completedResources}/${stats.totalResources}`,
-      sub: "Lectures, readings & builds",
+      sub: "Lectures, readings and builds",
       pct: stats.totalResources
         ? Math.round((stats.completedResources / stats.totalResources) * 100)
         : 0,
@@ -53,72 +54,64 @@ export function ProgressRubricView({ plan, onRateCriterion }: ProgressRubricView
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Measurable Progress Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-2 gap-6 border-b border-border pb-6 lg:grid-cols-4">
         {metrics.map((m) => (
-          <Card key={m.label}>
-            <CardHeader className="pb-2">
-              <CardDescription className="font-mono text-xs uppercase tracking-wider">
-                {m.label}
-              </CardDescription>
-              <CardTitle className="font-mono text-2xl">{m.value}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              <Progress value={m.pct} />
-              <span className="text-xs text-muted-foreground">{m.sub}</span>
-            </CardContent>
-          </Card>
+          <div key={m.label} className="flex flex-col gap-2">
+            <span className="text-xs font-medium text-muted-foreground">{m.label}</span>
+            <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+              {m.value}
+            </span>
+            <Progress value={m.pct} />
+            <span className="text-xs text-muted-foreground tabular-nums">{m.sub}</span>
+          </div>
         ))}
       </div>
 
-      {/* Assessment Criteria Rubric */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-medium">Assessment Criteria & Evidence Rubric</h2>
-            <p className="text-xs text-muted-foreground">
-              Rate yourself honestly against observable engineering evidence—not passive watch time.
-            </p>
-          </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-semibold text-foreground">Assessment Rubric</h2>
+          <p className="text-sm text-muted-foreground">
+            Rate yourself against observable engineering evidence as you finish topics and projects.
+          </p>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">
           {plan.assessmentCriteria.map((criterion) => {
             const topic = criterion.topicId ? topicMap.get(criterion.topicId) : undefined;
             return (
-              <Card key={criterion.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <CardTitle className="text-base">{criterion.dimension}</CardTitle>
-                        {topic && <Badge variant="outline">{topic.title}</Badge>}
-                      </div>
-                      <CardDescription>{criterion.indicator}</CardDescription>
+              <div key={criterion.id} className="flex flex-col gap-3 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-foreground">
+                        {criterion.dimension}
+                      </h3>
+                      {topic && (
+                        <span className="text-xs font-medium text-primary">{topic.title}</span>
+                      )}
                     </div>
-                    <ToggleGroup
-                      type="single"
-                      value={criterion.rating}
-                      onValueChange={(val) => {
-                        if (val) onRateCriterion(criterion.id, val as MasteryLevel);
-                      }}
-                    >
-                      {RATINGS.map((r) => (
-                        <ToggleGroupItem key={r.value} value={r.value}>
-                          {r.label}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
+                    <p className="text-sm text-muted-foreground">{criterion.indicator}</p>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="rounded-md border border-border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">Evidence check: </span>
-                    {criterion.evidencePrompt}
-                  </div>
-                </CardContent>
-              </Card>
+                  <ToggleGroup
+                    type="single"
+                    value={criterion.rating}
+                    onValueChange={(val) => {
+                      if (val) onRateCriterion(criterion.id, val as MasteryLevel);
+                    }}
+                  >
+                    {RATINGS.map((r) => (
+                      <ToggleGroupItem key={r.value} value={r.value}>
+                        {r.label}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="font-medium text-foreground">Evidence check: </span>
+                  {criterion.evidencePrompt}
+                </p>
+              </div>
             );
           })}
         </div>

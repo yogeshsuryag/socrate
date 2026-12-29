@@ -4,10 +4,9 @@ import {
   Brain,
   Calendar,
   CalendarRange,
-  Database,
   Download,
   GitBranch,
-  HardDrive,
+  Home,
   Menu,
   Moon,
   PlaySquare,
@@ -26,6 +25,7 @@ import {
   loadInitialState,
   type SyncMode,
 } from "@/lib/api";
+import { LandingPage } from "@/components/landing/LandingPage";
 import { StudioView } from "@/components/views/StudioView";
 import { SkillTreeView } from "@/components/views/SkillTreeView";
 import { RoadmapView } from "@/components/views/RoadmapView";
@@ -33,43 +33,61 @@ import { PracticeSrsView } from "@/components/views/PracticeSrsView";
 import { ProgressRubricView } from "@/components/views/ProgressRubricView";
 import { ScheduleView } from "@/components/views/ScheduleView";
 import { CreatePlanModal } from "@/components/modals/CreatePlanModal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type WorkspaceTab = "studio" | "tree" | "roadmap" | "practice" | "rubric" | "schedule";
+type AppRoute = "landing" | "workspace";
 
 const THEME_KEY = "cairn.theme.v1";
+
+function resolveInitialRoute(): AppRoute {
+  if (typeof window === "undefined") return "landing";
+  const path = window.location.pathname;
+  const hash = window.location.hash;
+  if (path.startsWith("/app") || hash === "#app") return "workspace";
+  return "landing";
+}
 
 function CairnMark() {
   return (
     <svg
-      width="22"
-      height="22"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
       className="shrink-0 text-primary"
     >
       <rect x="3" y="16.5" width="18" height="4" rx="2" fill="currentColor" />
-      <rect x="5.5" y="10.5" width="13" height="4" rx="2" fill="currentColor" fillOpacity="0.78" />
-      <rect x="8.5" y="4.5" width="7" height="4" rx="2" fill="currentColor" fillOpacity="0.52" />
+      <rect x="5.5" y="10.5" width="13" height="4" rx="2" fill="currentColor" fillOpacity="0.72" />
+      <rect x="8.5" y="4.5" width="7" height="4" rx="2" fill="currentColor" fillOpacity="0.45" />
     </svg>
   );
 }
 
 export function App() {
+  const [route, setRoute] = useState<AppRoute>(resolveInitialRoute);
   const [plans, setPlans] = useState<LearningPlan[]>(() => structuredClone(STARTER_PLANS));
   const [notes, setNotes] = useState<Note[]>(() => structuredClone(STARTER_NOTES));
   const [syncMode, setSyncMode] = useState<SyncMode>("local");
-  const [loading, setLoading] = useState(false);
 
   const [activePlanId, setActivePlanId] = useState<string>(() => STARTER_PLANS[0]?.id ?? "");
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("studio");
-  const [activeResourceId, setActiveResourceId] = useState<string>(() => STARTER_PLANS[0]?.resources[0]?.id ?? "");
+  const [activeResourceId, setActiveResourceId] = useState<string>(
+    () => STARTER_PLANS[0]?.resources[0]?.id ?? ""
+  );
   const [createOpen, setCreateOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -93,17 +111,37 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    const onPopState = () => setRoute(resolveInitialRoute());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
     loadInitialState().then(({ data, mode }) => {
       setPlans(data.plans);
       setNotes(data.notes);
       setSyncMode(mode);
       if (data.plans[0]) {
-        setActivePlanId(data.plans[0].id);
-        setActiveResourceId(data.plans[0].resources[0]?.id ?? "");
+        setActivePlanId((cur) => (data.plans.some((p) => p.id === cur) ? cur : data.plans[0].id));
+        setActiveResourceId((cur) => cur || data.plans[0].resources[0]?.id || "");
       }
-      setLoading(false);
     });
   }, []);
+
+  const navigateTo = (next: AppRoute, planId?: string) => {
+    if (planId) {
+      setActivePlanId(planId);
+      const found = plans.find((p) => p.id === planId);
+      setActiveResourceId(found?.resources[0]?.id ?? "");
+      setActiveTab("studio");
+    }
+    setRoute(next);
+    const targetUrl = next === "workspace" ? "/app" : "/";
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState({}, "", targetUrl);
+    }
+    window.scrollTo({ top: 0 });
+  };
 
   const activePlan = useMemo(
     () => plans.find((p) => p.id === activePlanId) ?? plans[0],
@@ -171,12 +209,28 @@ export function App() {
     toast.success(`Exported ${activePlan.id}.cairn.json`);
   };
 
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+
+  if (route === "landing") {
+    return (
+      <>
+        <Toaster position="bottom-right" richColors />
+        <LandingPage
+          plans={plans}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onEnterApp={(planId) => navigateTo("workspace", planId)}
+        />
+      </>
+    );
+  }
+
   const navItems: { id: WorkspaceTab; label: string; icon: typeof PlaySquare; badge?: number }[] = [
     { id: "studio", label: "Studio", icon: PlaySquare },
     { id: "tree", label: "Skill Tree", icon: GitBranch },
     { id: "roadmap", label: "Roadmap", icon: CalendarRange },
     { id: "practice", label: "Practice & SRS", icon: Brain, badge: stats?.dueSrs || undefined },
-    { id: "rubric", label: "Progress & Rubric", icon: Award },
+    { id: "rubric", label: "Rubric", icon: Award },
     { id: "schedule", label: "Schedule", icon: Calendar },
   ];
 
@@ -184,32 +238,32 @@ export function App() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Toaster position="bottom-right" richColors />
 
-      {/* Top Editorial Masthead */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            {/* Mobile Plan Drawer */}
+      {/* Clean Minimal Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-md">
+        <div className="wrap flex h-14 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            {/* Mobile Path Switcher Drawer */}
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="lg:hidden"
-                  aria-label="Open learning plans"
+                  className="md:hidden"
+                  aria-label="Open learning paths"
                 >
                   <Menu />
                 </Button>
               </SheetTrigger>
               <SheetContent>
-                <SheetTitle className="flex items-center gap-2 text-base font-medium">
+                <SheetTitle className="flex items-center gap-2 text-base font-semibold">
                   <CairnMark />
-                  Cairn Paths
+                  Learning Paths
                 </SheetTitle>
                 <SheetDescription className="mt-1 text-xs text-muted-foreground">
-                  Switch active learning path or create a new curriculum.
+                  Choose a path or create a new curriculum.
                 </SheetDescription>
                 <Separator className="my-4" />
-                <div className="flex flex-1 flex-col gap-2 overflow-y-auto">
+                <div className="cairn-scroll flex flex-1 flex-col gap-2 overflow-y-auto">
                   {plans.map((p) => {
                     const st = computePlanStats(p);
                     const isActive = p.id === activePlan?.id;
@@ -221,13 +275,13 @@ export function App() {
                         className={cn(
                           "cairn-press flex flex-col gap-1.5 rounded-lg border p-3 text-left cursor-pointer",
                           isActive
-                            ? "border-primary bg-secondary"
-                            : "border-border bg-background/60 hover:border-primary/40"
+                            ? "border-primary/50 bg-secondary"
+                            : "border-transparent bg-transparent hover:bg-secondary/60"
                         )}
                       >
                         <span className="text-sm font-medium text-foreground">{p.subject}</span>
-                        <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
-                          <span>{p.weeklyHours}h/wk · {p.level}</span>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                          <span className="capitalize">{p.level} · {p.weeklyHours}h/wk</span>
                           <span>{st.percentComplete}%</span>
                         </div>
                         <Progress value={st.percentComplete} />
@@ -235,71 +289,79 @@ export function App() {
                     );
                   })}
                 </div>
-                <Button
-                  className="mt-4 w-full"
-                  onClick={() => {
-                    setMobileNavOpen(false);
-                    setCreateOpen(true);
-                  }}
-                >
-                  <Plus data-icon="inline-start" />
-                  New Learning Plan
-                </Button>
+                <div className="mt-4 flex flex-col gap-2">
+                  <Button
+                    className="w-full"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      setCreateOpen(true);
+                    }}
+                  >
+                    <Plus data-icon="inline-start" />
+                    New Plan
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      navigateTo("landing");
+                    }}
+                  >
+                    <Home data-icon="inline-start" />
+                    Back to Overview
+                  </Button>
+                </div>
               </SheetContent>
             </Sheet>
 
-            <div className="flex items-center gap-2">
+            {/* Brand -> Back to Landing Page */}
+            <button
+              type="button"
+              onClick={() => navigateTo("landing")}
+              title="Back to Cairn overview"
+              className="cairn-press flex items-center gap-2 rounded-md py-1 text-foreground hover:opacity-85 cursor-pointer"
+            >
               <CairnMark />
-              <span className="text-base font-semibold tracking-tight">Cairn</span>
-            </div>
+              <span className="text-sm font-semibold tracking-tight sm:text-base">Cairn</span>
+            </button>
 
-            <Separator orientation="vertical" className="hidden h-5 lg:block" />
+            <span className="hidden text-border md:inline">/</span>
 
-            {/* Desktop Path Switcher Pills */}
-            <nav aria-label="Learning paths" className="hidden items-center gap-1 lg:flex">
-              {plans.map((p) => {
-                const isActive = p.id === activePlan?.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleSelectPlan(p.id)}
-                    className={cn(
-                      "cairn-press max-w-[210px] truncate rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer",
-                      isActive
-                        ? "bg-secondary text-foreground"
-                        : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                    )}
+            {/* Clean Full-Name Plan Switcher (fixes truncated pills) */}
+            {activePlan && (
+              <div className="hidden w-[300px] md:block lg:w-[340px]">
+                <Select value={activePlan.id} onValueChange={handleSelectPlan}>
+                  <SelectTrigger
+                    aria-label="Switch learning path"
+                    className="h-8 border-transparent bg-secondary/70 text-xs font-medium hover:bg-secondary"
                   >
-                    {p.subject}
-                  </button>
-                );
-              })}
-            </nav>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {plans.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.subject}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="hidden gap-1.5 font-mono text-xs sm:inline-flex"
-              title={
-                syncMode === "server"
-                  ? "Synced with local Cairn API & MCP store"
-                  : "Running in static browser-storage mode"
-              }
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleExportPlanJson}
+              className="hidden text-muted-foreground hover:text-foreground sm:inline-flex"
+              title="Export current plan as JSON"
             >
-              {syncMode === "server" ? (
-                <Database className="size-3 text-success" />
-              ) : (
-                <HardDrive className="size-3 text-muted-foreground" />
-              )}
-              {syncMode === "server" ? "Local Store" : "Browser Store"}
-            </Badge>
-
-            <Button variant="outline" size="sm" onClick={handleExportPlanJson} className="hidden sm:inline-flex">
               <Download data-icon="inline-start" />
-              JSON
+              Export
             </Button>
 
             <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -311,7 +373,7 @@ export function App() {
               variant="ghost"
               size="icon"
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              onClick={toggleTheme}
             >
               {theme === "dark" ? <Sun /> : <Moon />}
             </Button>
@@ -319,53 +381,49 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main id="main-workspace" className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
-        {loading || !activePlan || !stats ? (
-          <div className="flex flex-1 items-center justify-center py-20 text-sm text-muted-foreground">
-            Loading workspace...
-          </div>
-        ) : (
+      {/* Main Workspace */}
+      <main id="main-content" className="wrap flex flex-1 flex-col gap-5 py-4 sm:gap-6 sm:py-6">
+        {activePlan && stats && (
           <>
-            {/* Editorial Plan Header */}
-            <section className="flex flex-col gap-4 border-b border-border pb-5">
-              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                <div className="flex max-w-3xl flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="font-mono capitalize">
-                      {activePlan.level}
-                    </Badge>
-                    <Badge variant="outline" className="font-mono">
-                      {activePlan.weeklyHours} hrs/week
-                    </Badge>
-                    <Badge variant="outline" className="capitalize">
-                      {activePlan.learningStyle}
-                    </Badge>
+            {/* Compact, Quiet Plan Header (keeps mobile video near the top) */}
+            <section className="flex flex-col gap-3 border-b border-border pb-3 sm:gap-4 sm:pb-4">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+                <div className="flex max-w-3xl flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                    <span className="font-medium capitalize text-primary">{activePlan.level}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activePlan.weeklyHours} hrs/week</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="capitalize">{activePlan.learningStyle}</span>
                   </div>
-                  <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                  <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                     {activePlan.subject}
                   </h1>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="hidden text-sm leading-relaxed text-muted-foreground sm:block">
                     {activePlan.goal}
                   </p>
                 </div>
 
-                {/* Compact Mastery Gauge */}
-                <div className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card px-4 py-3 md:w-64">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-foreground">Path Progress</span>
-                    <span className="font-mono font-medium text-primary">{stats.percentComplete}%</span>
+                {/* Calm inline progress indicator (intentional zero-progress state) */}
+                <div className="flex w-full flex-col gap-1.5 md:w-56">
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span className="text-muted-foreground">
+                      {stats.percentComplete === 0 ? "Ready to start" : "Progress"}
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {stats.percentComplete}% · {stats.completedResources}/{stats.totalResources}
+                    </span>
                   </div>
                   <Progress value={stats.percentComplete} />
-                  <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
-                    <span>{stats.completedResources}/{stats.totalResources} resources</span>
-                    <span>{stats.dueSrs} SRS due</span>
-                  </div>
                 </div>
               </div>
 
-              {/* 6-Section Studio Rail */}
-              <div className="flex items-center gap-1 overflow-x-auto pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Workspace views">
+              {/* Clean Underline Navigation Rail (no boxed tabs) */}
+              <div
+                className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                role="tablist"
+                aria-label="Workspace views"
+              >
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -377,16 +435,16 @@ export function App() {
                       aria-selected={isActive}
                       onClick={() => setActiveTab(item.id)}
                       className={cn(
-                        "cairn-press inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium cursor-pointer",
+                        "cairn-press inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium cursor-pointer",
                         isActive
-                          ? "border-primary/40 bg-card text-foreground shadow-xs"
-                          : "border-transparent bg-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                          ? "bg-secondary text-foreground"
+                          : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                       )}
                     >
                       <Icon className={cn("size-4", isActive && "text-primary")} />
                       {item.label}
                       {item.badge !== undefined && (
-                        <span className="rounded-sm bg-primary px-1.5 py-0.5 font-mono text-xs text-primary-foreground">
+                        <span className="rounded-full bg-primary/12 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums">
                           {item.badge}
                         </span>
                       )}
@@ -396,7 +454,7 @@ export function App() {
               </div>
             </section>
 
-            {/* Active Workspace View */}
+            {/* Active View */}
             <section key={`${activePlan.id}-${activeTab}`}>
               {activeTab === "studio" && (
                 <StudioView
@@ -467,13 +525,6 @@ export function App() {
           </>
         )}
       </main>
-
-      <footer className="border-t border-border bg-card/50">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6">
-          <span>Cairn — Local-first structured learning workspace</span>
-          <span className="font-mono">MCP server: pnpm mcp · Data shared via data/cairn-data.json</span>
-        </div>
-      </footer>
 
       <CreatePlanModal
         open={createOpen}

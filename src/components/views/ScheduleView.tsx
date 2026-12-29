@@ -1,7 +1,5 @@
 import { CheckCircle2, Circle, Coffee, Flame, Layers, RotateCcw } from "lucide-react";
 import type { LearningPlan, ScheduleBlock } from "@shared/schema";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface ScheduleViewProps {
@@ -13,12 +11,12 @@ const DAYS: ScheduleBlock["day"][] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 
 
 const FOCUS_META: Record<
   ScheduleBlock["focus"],
-  { label: string; icon: typeof Layers; variant: "secondary" | "default" | "warning" | "outline" }
+  { label: string; icon: typeof Layers; colorClass: string }
 > = {
-  theory: { label: "Theory", icon: Layers, variant: "secondary" },
-  practice: { label: "Practice", icon: Flame, variant: "default" },
-  review: { label: "Review", icon: RotateCcw, variant: "warning" },
-  rest: { label: "Rest", icon: Coffee, variant: "outline" },
+  theory: { label: "Theory", icon: Layers, colorClass: "text-foreground" },
+  practice: { label: "Practice", icon: Flame, colorClass: "text-primary" },
+  review: { label: "Review", icon: RotateCcw, colorClass: "text-warning" },
+  rest: { label: "Rest", icon: Coffee, colorClass: "text-muted-foreground" },
 };
 
 export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
@@ -29,65 +27,44 @@ export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
   const completedBlocks = plan.schedule.filter((b) => b.completed).length;
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Balance Summary */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card>
-          <CardHeader className="p-4 pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Weekly Load
-            </span>
-            <CardTitle className="font-mono text-xl">
-              {(totalMinutes / 60).toFixed(1)}h / {plan.weeklyHours}h
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="p-4 pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Theory / Practice
-            </span>
-            <CardTitle className="font-mono text-xl">
-              {theoryMin}m / {practiceMin}m
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="p-4 pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Spaced Review
-            </span>
-            <CardTitle className="font-mono text-xl">{reviewMin}m</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="p-4 pb-1">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Sessions Done
-            </span>
-            <CardTitle className="font-mono text-xl">
-              {completedBlocks}/{plan.schedule.length}
-            </CardTitle>
-          </CardHeader>
-        </Card>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-border pb-4 text-sm tabular-nums">
+        <div>
+          <span className="text-muted-foreground">Weekly load: </span>
+          <span className="font-semibold text-foreground">
+            {(totalMinutes / 60).toFixed(1)}h / {plan.weeklyHours}h
+          </span>
+        </div>
+        <div>
+          <span className="text-muted-foreground">Theory / Practice: </span>
+          <span className="font-semibold text-foreground">
+            {theoryMin}m / {practiceMin}m
+          </span>
+        </div>
+        <div>
+          <span className="text-muted-foreground">Spaced review: </span>
+          <span className="font-semibold text-foreground">{reviewMin}m</span>
+        </div>
+        <div className="ml-auto text-muted-foreground">
+          {completedBlocks} of {plan.schedule.length} sessions done
+        </div>
       </div>
 
-      {/* 7-Day Grid */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-7">
         {DAYS.map((day) => {
           const blocks = plan.schedule.filter((b) => b.day === day);
           const dayMin = blocks.reduce((acc, b) => acc + b.minutes, 0);
           return (
-            <Card key={day} className="flex flex-col">
-              <CardHeader className="flex-row items-center justify-between p-3.5 pb-2">
-                <span className="font-mono text-xs font-medium uppercase tracking-wider text-foreground">
-                  {day}
-                </span>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {dayMin > 0 ? `${dayMin}m` : "Rest"}
-                </span>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col gap-2 px-3 pb-3.5">
+            <div
+              key={day}
+              className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5"
+            >
+              <div className="flex items-center justify-between text-xs tabular-nums">
+                <span className="font-semibold text-foreground">{day}</span>
+                <span className="text-muted-foreground">{dayMin > 0 ? `${dayMin}m` : "Rest"}</span>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-2">
                 {blocks.length > 0 ? (
                   blocks.map((block) => {
                     const meta = FOCUS_META[block.focus];
@@ -98,17 +75,17 @@ export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
                         type="button"
                         onClick={() => onToggleBlock(block.id, !block.completed)}
                         className={cn(
-                          "cairn-press flex flex-col gap-2 rounded-md border p-2.5 text-left cursor-pointer",
+                          "cairn-press flex flex-col gap-2 rounded-lg p-2.5 text-left cursor-pointer",
                           block.completed
-                            ? "border-success/40 bg-success/8"
-                            : "border-border bg-background/70 hover:border-primary/50"
+                            ? "bg-success/10"
+                            : "bg-secondary/60 hover:bg-secondary"
                         )}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <Badge variant={meta.variant} className="text-[10px]">
-                            <Icon className="size-2.5" />
+                          <span className={cn("inline-flex items-center gap-1 text-xs font-medium", meta.colorClass)}>
+                            <Icon className="size-3" />
                             {meta.label}
-                          </Badge>
+                          </span>
                           {block.completed ? (
                             <CheckCircle2 className="size-3.5 text-success" />
                           ) : (
@@ -122,12 +99,12 @@ export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
                     );
                   })
                 ) : (
-                  <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-border/70 p-4 text-center text-xs text-muted-foreground">
-                    Recovery & Rest
+                  <div className="flex flex-1 items-center justify-center rounded-lg bg-secondary/35 p-4 text-center text-xs text-muted-foreground">
+                    Recovery
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>
