@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Reddit Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Dealt via design-taste-frontend: warm-paper-walnut + reddit typography */
+:root {
+  --radius: 0.55rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --background: #f7f3ec;
+  --foreground: #2a2622;
+  --card: #fbf8f3;
+  --card-foreground: #2a2622;
+  --popover: #fbf8f3;
+  --popover-foreground: #2a2622;
+  --primary: #7a4a2c;
+  --primary-foreground: #ffffff;
+  --secondary: #ede6da;
+  --secondary-foreground: #2a2622;
+  --muted: #ede6da;
+  --muted-foreground: #665e55;
+  --accent: #e5dccb;
+  --accent-foreground: #2a2622;
+  --destructive: #9f2d20;
+  --destructive-foreground: #ffffff;
+  --border: #dfd6c7;
+  --input: #d6cbb9;
+  --ring: #7a4a2c;
+  --success: #2f6b48;
+  --warning: #9a651a;
+}
+
+.dark {
+  --background: #181512;
+  --foreground: #f4eee4;
+  --card: #211d19;
+  --card-foreground: #f4eee4;
+  --popover: #24201b;
+  --popover-foreground: #f4eee4;
+  --primary: #d19166;
+  --primary-foreground: #181512;
+  --secondary: #2b2621;
+  --secondary-foreground: #f4eee4;
+  --muted: #29241f;
+  --muted-foreground: #a59b8f;
+  --accent: #332d27;
+  --accent-foreground: #f4eee4;
+  --destructive: #d96459;
+  --destructive-foreground: #181512;
+  --border: #363029;
+  --input: #423b33;
+  --ring: #d19166;
+  --success: #5ea378;
+  --warning: #d9a34a;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+}
+
+/* Tactile press & hover motion gated for fine pointers and reduced-motion */
+.cairn-press {
+  transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.cairn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cairn-card-hover {
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+  .cairn-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    box-shadow: 0 8px 24px -14px rgba(42, 38, 34, 0.22);
+  }
+}
+
+.cairn-fade-in {
+  animation: cairn-enter 220ms var(--ease-out) both;
+}
+
+@keyframes cairn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cairn-press,
+  .cairn-card-hover,
+  .cairn-fade-in {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
