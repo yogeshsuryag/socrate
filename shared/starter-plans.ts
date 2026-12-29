@@ -2,7 +2,6 @@ import type { LearningPlan, Note } from "./schema";
 
 const NOW = "2026-12-29T12:00:00.000Z";
 const DUE_NOW = "2026-12-28T09:00:00.000Z";
-const DUE_SOON = "2026-12-31T09:00:00.000Z";
 
 export const STARTER_PLANS: LearningPlan[] = [
   {
@@ -25,7 +24,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         estimatedHours: 4,
         prerequisites: [],
         keyConcepts: ["UTF-8 encoding", "BPE merges", "Vocab size tradeoffs", "Regex pre-tokenization"],
-        completed: true,
+        completed: false,
       },
       {
         id: "llm-t2",
@@ -36,7 +35,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         estimatedHours: 3,
         prerequisites: ["llm-t1"],
         keyConcepts: ["Embedding lookup", "Residual stream", "Sinusoidal vs RoPE", "Weight tying"],
-        completed: true,
+        completed: false,
       },
       {
         id: "llm-t3",
@@ -93,7 +92,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         estimatedHours: 6,
         topicIds: ["llm-t1", "llm-t2"],
         deliverable: "A working minbpe-style encoder/decoder passing round-trip UTF-8 tests.",
-        completed: true,
+        completed: false,
       },
       {
         id: "llm-m2",
@@ -131,7 +130,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         embeddable: true,
         durationMinutes: 27,
         whyItMatters: "Builds clean geometric intuition for embeddings, the residual stream, and next-token probability.",
-        status: "completed",
+        status: "not_started",
       },
       {
         id: "llm-r2",
@@ -145,7 +144,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         embeddable: true,
         durationMinutes: 26,
         whyItMatters: "Visualizes Query, Key, Value matrix projections and causal masking with zero hand-waving.",
-        status: "in_progress",
+        status: "not_started",
       },
       {
         id: "llm-r3",
@@ -172,7 +171,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         embeddable: true,
         durationMinutes: 133,
         whyItMatters: "Hands-on BPE implementation exposing every subtle tokenization failure mode in modern LLMs.",
-        status: "completed",
+        status: "not_started",
       },
       {
         id: "llm-r5",
@@ -238,7 +237,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         prompt: "Write a 60-line Python class that learns 256 BPE merges on a 100 KB text file and passes decode(encode(s)) == s on Unicode + emojis.",
         successCriteria: "Zero byte-corruption on UTF-8 test cases; compression ratio > 2.2x on English prose.",
         estimatedMinutes: 45,
-        completed: true,
+        completed: false,
       },
       {
         id: "llm-e2",
@@ -288,18 +287,18 @@ export const STARTER_PLANS: LearningPlan[] = [
         front: "What grows linearly with sequence length during autoregressive decoding, and how does GQA reduce it?",
         back: "The KV cache (2 * n_layers * n_kv_heads * d_head * seq_len * bytes). Grouped-Query Attention shares K/V heads across multiple query heads, shrinking KV memory bandwidth by the group ratio.",
         easeFactor: 2.5,
-        intervalDays: 1,
-        repetitions: 1,
-        nextReviewAt: DUE_SOON,
+        intervalDays: 0,
+        repetitions: 0,
+        nextReviewAt: DUE_NOW,
       },
       {
         id: "llm-srs4",
         topicId: "llm-t1",
         front: "Why do LLMs sometimes struggle to count letters or reverse words?",
         back: "The model never sees raw characters—it receives multi-character BPE token IDs. Spelling requires learning internal character decompositions from training data.",
-        easeFactor: 2.6,
-        intervalDays: 3,
-        repetitions: 2,
+        easeFactor: 2.5,
+        intervalDays: 0,
+        repetitions: 0,
         nextReviewAt: DUE_NOW,
       },
     ],
@@ -310,7 +309,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         dimension: "Tokenization Fluency",
         indicator: "Can implement BPE from scratch and predict token-boundary failure modes.",
         evidencePrompt: "Show round-trip BPE test suite and explain why trailing spaces change token IDs.",
-        rating: "proficient",
+        rating: "not_yet",
       },
       {
         id: "llm-ac2",
@@ -318,7 +317,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         dimension: "Attention Mechanics",
         indicator: "Can write vectorized multi-head causal attention without reference and compute exact FLOPs/memory.",
         evidencePrompt: "Pass the causal mask isolation checkpoint and derive KV-cache size for a 7B model.",
-        rating: "developing",
+        rating: "not_yet",
       },
       {
         id: "llm-ac3",
@@ -330,7 +329,7 @@ export const STARTER_PLANS: LearningPlan[] = [
       },
     ],
     schedule: [
-      { id: "llm-sc1", day: "Mon", focus: "theory", title: "Watch 3Blue1Brown Attention + Illustrated Transformer", minutes: 60, topicId: "llm-t3", completed: true },
+      { id: "llm-sc1", day: "Mon", focus: "theory", title: "Watch 3Blue1Brown Attention + Illustrated Transformer", minutes: 60, topicId: "llm-t3", completed: false },
       { id: "llm-sc2", day: "Tue", focus: "practice", title: "Code Multi-Head Causal Attention in PyTorch", minutes: 75, topicId: "llm-t3", completed: false },
       { id: "llm-sc3", day: "Wed", focus: "review", title: "Spaced Repetition Deck + Causal Mask Checkpoint", minutes: 35, topicId: "llm-t3", completed: false },
       { id: "llm-sc4", day: "Thu", focus: "theory", title: "Transformer Block, RMSNorm & SwiGLU Notes", minutes: 55, topicId: "llm-t4", completed: false },
@@ -360,7 +359,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         estimatedHours: 3,
         prerequisites: [],
         keyConcepts: ["Augmented LLM", "Prompt chaining", "Evaluator-optimizer", "Stop conditions"],
-        completed: true,
+        completed: false,
       },
       {
         id: "ag-t2",
@@ -417,7 +416,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         estimatedHours: 5,
         topicIds: ["ag-t1", "ag-t2"],
         deliverable: "Decision matrix + 3 hardened tool definitions with recovery-oriented error messages.",
-        completed: true,
+        completed: false,
       },
       {
         id: "ag-m2",
@@ -455,7 +454,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         embeddable: true,
         durationMinutes: 19,
         whyItMatters: "Crisp framework for choosing simple workflows vs autonomous loops and investing in tool design.",
-        status: "completed",
+        status: "not_started",
       },
       {
         id: "ag-r2",
@@ -495,7 +494,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         embeddable: true,
         durationMinutes: 112,
         whyItMatters: "Deep hands-on workshop covering MCP architecture, tools, resources, and agent integration.",
-        status: "in_progress",
+        status: "not_started",
       },
       {
         id: "ag-r5",
@@ -589,7 +588,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         dimension: "Tool & ACI Craft",
         indicator: "Designs idempotent, well-typed tools with self-correcting error payloads.",
         evidencePrompt: "Demonstrate an MCP tool that validates inputs via Zod and returns actionable errors.",
-        rating: "developing",
+        rating: "not_yet",
       },
       {
         id: "ag-ac2",
@@ -601,7 +600,7 @@ export const STARTER_PLANS: LearningPlan[] = [
       },
     ],
     schedule: [
-      { id: "ag-sc1", day: "Mon", focus: "theory", title: "Watch Barry Zhang on Effective Agents + Lilian Weng Post", minutes: 50, topicId: "ag-t1", completed: true },
+      { id: "ag-sc1", day: "Mon", focus: "theory", title: "Watch Barry Zhang on Effective Agents + Lilian Weng Post", minutes: 50, topicId: "ag-t1", completed: false },
       { id: "ag-sc2", day: "Tue", focus: "practice", title: "Design & Harden 3 MCP Tool Schemas", minutes: 60, topicId: "ag-t2", completed: false },
       { id: "ag-sc3", day: "Wed", focus: "theory", title: "MCP Workshop Part 1 (Transports & Tools)", minutes: 55, topicId: "ag-t3", completed: false },
       { id: "ag-sc4", day: "Thu", focus: "practice", title: "Implement Stdio MCP Server + Skill File", minutes: 65, topicId: "ag-t3", completed: false },
@@ -847,35 +846,4 @@ export const STARTER_PLANS: LearningPlan[] = [
   },
 ];
 
-export const STARTER_NOTES: Note[] = [
-  {
-    id: "note-starter-1",
-    planId: "llm-systems-internals",
-    topicId: "llm-t2",
-    resourceId: "llm-r1",
-    timestampSec: 642,
-    content: "Key intuition: embeddings aren't static dictionary entries—attention layers iteratively refine each token vector inside the shared residual stream.",
-    createdAt: "2026-12-28T14:15:00.000Z",
-    updatedAt: "2026-12-28T14:15:00.000Z",
-  },
-  {
-    id: "note-starter-2",
-    planId: "llm-systems-internals",
-    topicId: "llm-t3",
-    resourceId: "llm-r2",
-    timestampSec: 495,
-    content: "W_Q and W_K project into a lower-dimensional shared matching space (d_head = 64 or 128). Mask future tokens to -inf BEFORE softmax so probabilities sum to 1.",
-    createdAt: "2026-12-29T08:30:00.000Z",
-    updatedAt: "2026-12-29T08:30:00.000Z",
-  },
-  {
-    id: "note-starter-3",
-    planId: "production-ai-agents",
-    topicId: "ag-t1",
-    resourceId: "ag-r1",
-    timestampSec: 318,
-    content: "Start with the simplest composable workflow first. Reach for an autonomous agent loop only when the number of steps cannot be predicted ahead of time.",
-    createdAt: "2026-12-29T09:10:00.000Z",
-    updatedAt: "2026-12-29T09:10:00.000Z",
-  },
-];
+export const STARTER_NOTES: Note[] = [];

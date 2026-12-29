@@ -10,7 +10,42 @@ import {
   parseTimestamp,
   reviewSrsCard,
 } from "../shared/srs";
-import { STARTER_NOTES, STARTER_PLANS } from "../shared/starter-plans";
+import { STARTER_PLANS } from "../shared/starter-plans";
+import type { Note } from "../shared/schema";
+
+const SAMPLE_NOTES: Note[] = [
+  {
+    id: "note-starter-1",
+    planId: "llm-systems-internals",
+    topicId: "llm-t2",
+    resourceId: "llm-r1",
+    timestampSec: 642,
+    content: "Key intuition: embeddings aren't static dictionary entries—attention layers iteratively refine each token vector inside the shared residual stream.",
+    createdAt: "2026-12-28T14:15:00.000Z",
+    updatedAt: "2026-12-28T14:15:00.000Z",
+  },
+  {
+    id: "note-starter-2",
+    planId: "llm-systems-internals",
+    topicId: "llm-t3",
+    resourceId: "llm-r2",
+    timestampSec: 495,
+    content: "W_Q and W_K project into a lower-dimensional shared matching space (d_head = 64 or 128). Mask future tokens to -inf BEFORE softmax so probabilities sum to 1.",
+    createdAt: "2026-12-29T08:30:00.000Z",
+    updatedAt: "2026-12-29T08:30:00.000Z",
+  },
+  {
+    id: "note-starter-3",
+    planId: "production-ai-agents",
+    topicId: "ag-t1",
+    resourceId: "ag-r1",
+    timestampSec: 318,
+    content: "Start with the simplest composable workflow first. Reach for an autonomous agent loop only when the number of steps cannot be predicted ahead of time.",
+    createdAt: "2026-12-29T09:10:00.000Z",
+    updatedAt: "2026-12-29T09:10:00.000Z",
+  },
+];
+
 import { CairnStore } from "../shared/storage";
 
 describe("Starter plans & schema integrity", () => {
@@ -55,7 +90,7 @@ describe("SM-2 spaced repetition & timestamps", () => {
   });
 
   it("exports timestamped notes to Markdown with YouTube deep links", () => {
-    const md = exportNotesToMarkdown(STARTER_PLANS[0], STARTER_NOTES);
+    const md = exportNotesToMarkdown(STARTER_PLANS[0], SAMPLE_NOTES);
     expect(md).toContain("# LLM Systems & Transformer Internals — Study Notes");
     expect(md).toContain("https://www.youtube.com/watch?v=wjZofJX0v4M&t=642s");
   });

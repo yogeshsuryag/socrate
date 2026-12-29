@@ -9,9 +9,6 @@ const store = new CairnStore();
 function sendJson(res: http.ServerResponse, status: number, body: unknown) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
   });
   res.end(JSON.stringify(body));
 }
@@ -28,6 +25,16 @@ async function readBody(req: http.IncomingMessage): Promise<unknown> {
 const server = http.createServer(async (req, res) => {
   if (!req.url || !req.method) {
     return sendJson(res, 400, { error: "Bad request" });
+  }
+  // Only the local app may talk to this API. Reject other websites and DNS rebinding.
+  const localHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+  const origin = req.headers.origin;
+  let originOk = true;
+  if (origin) {
+    try { originOk = localHost.test(new URL(origin).host); } catch { originOk = false; }
+  }
+  if (!originOk || !localHost.test(req.headers.host ?? "")) {
+    return sendJson(res, 403, { error: "Forbidden" });
   }
   if (req.method === "OPTIONS") {
     return sendJson(res, 204, {});
