@@ -171,7 +171,7 @@ export function LandingPage({
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-viridian" />
-                  24 curated lectures &amp; readings
+                  19 curated lectures &amp; readings
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-vermilion" />
