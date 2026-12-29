@@ -36,7 +36,8 @@ This installs `cairn-learning-plan` into `~/.agents/skills/`, `~/.claude/skills/
 All commands emit JSON and exit `0` (ok), `1` (error), or `2` (validation/link failure). Plans imported via CLI appear automatically in any open Cairn browser tab over SSE (`/api/events`) without reloading.
 
 ```bash
-pnpm cairn setup                     # install deps & build dist/ if missing
+pnpm install                         # required once on a fresh copy
+pnpm cairn setup                     # build dist/ if missing
 pnpm cairn start                     # start local server in background (idempotent), prints URL
 pnpm cairn status                    # check running status, port, and plan count
 pnpm cairn stop                      # stop background server

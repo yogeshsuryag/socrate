@@ -32,11 +32,13 @@ If the user omitted any field, apply these defaults without stopping to ask:
 Run these non-interactive JSON commands from the Cairn repo root:
 
 ```bash
+pnpm install
 pnpm -s cairn setup
 pnpm -s cairn start
 ```
 
-- `setup` installs dependencies and builds `dist/` only if missing.
+- `pnpm install` must run first on a fresh copy, because the CLI itself needs the installed dependencies. If `pnpm` is missing, use `corepack enable pnpm` or prefix commands with `npx -y pnpm`.
+- `setup` builds `dist/` if it is missing.
 - `start` is idempotent: if Cairn is already running, it returns the existing URL without error; otherwise it starts the local server in the background and waits until `/api/health` passes.
 - Save the returned `appUrl` (default `http://127.0.0.1:3456/app`) to report at the end.
 

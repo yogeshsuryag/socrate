@@ -8,7 +8,7 @@ Read and follow [`skills/cairn-learning-plan/SKILL.md`](./skills/cairn-learning-
 ## Non-Interactive CLI (`pnpm cairn <command>`)
 All commands print JSON to stdout and return proper exit codes (`0` ok, `1` runtime/usage error, `2` validation or link-verification failure). Commands work whether or not the server is running and share `data/cairn-data.json`.
 
-- `pnpm cairn setup` / `pnpm cairn doctor` — verify Node/deps/build; `setup` installs & builds if missing.
+- `pnpm cairn setup` / `pnpm cairn doctor` — verify Node/deps/build; run `pnpm install` first on a fresh copy; `setup` builds if missing.
 - `pnpm cairn start [--port 3456]` — start Cairn in the background (idempotent) and print `url` and `appUrl`.
 - `pnpm cairn stop` / `pnpm cairn status` — stop or inspect the background server.
 - `pnpm cairn schema` — print the `LearningPlan` JSON schema.
