@@ -2,7 +2,7 @@
 
 @theme inline {
   --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
-  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --font-display: "Newsreader", "Source Serif 4", Georgia, serif;
   --font-sans: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
@@ -28,84 +28,104 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
 
-  --color-cobalt: var(--cobalt);
-  --color-teal: var(--teal);
-  --color-coral: var(--coral);
-  --color-amber: var(--amber);
+  /* Direction 1 — Monograph & Museum Print pigments + WCAG-safe text ink tokens */
+  --color-ultramarine: var(--ultramarine);
+  --color-vermilion: var(--vermilion);
+  --color-vermilion-ink: var(--vermilion-ink);
+  --color-viridian: var(--viridian);
+  --color-viridian-ink: var(--viridian-ink);
+  --color-ochre: var(--ochre);
+  --color-ochre-ink: var(--ochre-ink);
 
-  --radius-sm: calc(var(--radius) - 3px);
-  --radius-md: calc(var(--radius) - 1px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Semantic aliases kept in sync for view components */
+  --color-cobalt: var(--ultramarine);
+  --color-teal: var(--viridian-ink);
+  --color-coral: var(--vermilion-ink);
+  --color-amber: var(--ochre-ink);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
-/* Crisp gallery-white & midnight-ink canvas with 4 harmonious purposeful colours (Cobalt, Teal, Coral, Amber) */
+/* Direction 1: Monograph & Museum Print — luminous gallery ivory + 4 museum pigments */
 :root {
-  --radius: 0.55rem;
+  --radius: 0.375rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --background: #ffffff;
-  --foreground: #121722;
-  --card: #ffffff;
-  --card-foreground: #121722;
-  --popover: #ffffff;
-  --popover-foreground: #121722;
-  --primary: #1d4ed8;
-  --primary-foreground: #ffffff;
-  --secondary: #f3f6fb;
-  --secondary-foreground: #121722;
-  --muted: #f3f6fb;
-  --muted-foreground: #525d72;
-  --accent: #e7eef9;
-  --accent-foreground: #121722;
-  --destructive: #cc2f26;
-  --destructive-foreground: #ffffff;
-  --border: #e3e8f2;
-  --input: #d2d9e6;
-  --ring: #1d4ed8;
-  --success: #0d8a6a;
-  --warning: #c26d0a;
+  --background: #FBF9F5;
+  --foreground: #14161D;
+  --card: #FFFFFF;
+  --card-foreground: #14161D;
+  --popover: #FFFFFF;
+  --popover-foreground: #14161D;
+  --primary: #2146C7;
+  --primary-foreground: #FBF9F5;
+  --secondary: #F2EDE3;
+  --secondary-foreground: #14161D;
+  --muted: #F2EDE3;
+  --muted-foreground: #575B68;
+  --accent: #EAE3D5;
+  --accent-foreground: #14161D;
+  --destructive: #B43820;
+  --destructive-foreground: #FBF9F5;
+  --border: #E3DDD0;
+  --input: #CFC7B7;
+  --ring: #2146C7;
+  --success: #0B6D60;
+  --warning: #8E610E;
 
-  --cobalt: #1d4ed8;
-  --teal: #0d9488;
-  --coral: #e14d3a;
-  --amber: #d97706;
+  /* Raw museum pigments (fills, rules, 3D bands, swatches) */
+  --ultramarine: #2146C7;
+  --vermilion: #D95338;
+  --viridian: #0E8A7A;
+  --ochre: #D49B2A;
 
-  --scrollbar-thumb: #cfd7e6;
-  --scrollbar-thumb-hover: #aab6cc;
+  /* WCAG AA+ ink shades for text & small icons on #FBF9F5 ivory */
+  --vermilion-ink: #B43820;
+  --viridian-ink: #0B6D60;
+  --ochre-ink: #8E610E;
+
+  --scrollbar-thumb: #D4CCBC;
+  --scrollbar-thumb-hover: #B8AE9A;
 }
 
 .dark {
-  --background: #0b0e17;
-  --foreground: #f1f4fa;
-  --card: #111624;
-  --card-foreground: #f1f4fa;
-  --popover: #151b2c;
-  --popover-foreground: #f1f4fa;
-  --primary: #60a5fa;
-  --primary-foreground: #09101f;
-  --secondary: #181f32;
-  --secondary-foreground: #f1f4fa;
-  --muted: #161d2e;
-  --muted-foreground: #94a1b8;
-  --accent: #212a42;
-  --accent-foreground: #f1f4fa;
-  --destructive: #f06a63;
-  --destructive-foreground: #0b0e17;
-  --border: #222c44;
-  --input: #2c3856;
-  --ring: #60a5fa;
-  --success: #34d399;
-  --warning: #fbbf24;
+  --background: #0D0F16;
+  --foreground: #F3F0EA;
+  --card: #131620;
+  --card-foreground: #F3F0EA;
+  --popover: #171B27;
+  --popover-foreground: #F3F0EA;
+  --primary: #6E8FFF;
+  --primary-foreground: #0A0D16;
+  --secondary: #1A1E2B;
+  --secondary-foreground: #F3F0EA;
+  --muted: #181C28;
+  --muted-foreground: #9CA2B2;
+  --accent: #222738;
+  --accent-foreground: #F3F0EA;
+  --destructive: #F27B63;
+  --destructive-foreground: #0D0F16;
+  --border: #252A38;
+  --input: #32394C;
+  --ring: #6E8FFF;
+  --success: #32C4B0;
+  --warning: #E8B84E;
 
-  --cobalt: #60a5fa;
-  --teal: #2dd4bf;
-  --coral: #fb7185;
-  --amber: #fbbf24;
+  --ultramarine: #6E8FFF;
+  --vermilion: #F27B63;
+  --viridian: #32C4B0;
+  --ochre: #E8B84E;
 
-  --scrollbar-thumb: #27324d;
-  --scrollbar-thumb-hover: #3a4a70;
+  --vermilion-ink: #F27B63;
+  --viridian-ink: #32C4B0;
+  --ochre-ink: #E8B84E;
+
+  --scrollbar-thumb: #2A3042;
+  --scrollbar-thumb-hover: #3D455E;
 }
 
 @layer base {
@@ -123,11 +143,12 @@
     font-family: var(--font-serif);
     background-color: var(--background);
     color: var(--foreground);
+    font-feature-settings: "kern" 1, "liga" 1;
   }
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    font-weight: 600;
+    letter-spacing: -0.022em;
+    font-weight: 500;
   }
 }
 
@@ -143,18 +164,29 @@
   }
 }
 
-/* Soft luminous editorial colour wash for the 3D hero (Cobalt + Teal + Coral-Amber, zero violet) */
+/* Painterly museum pigment wash for the 3D hero (Ultramarine + Viridian + Ochre, zero violet) */
 .cairn-hero-wash {
   background:
-    radial-gradient(520px 360px at 78% 36%, color-mix(in srgb, var(--teal) 14%, transparent), transparent 70%),
-    radial-gradient(460px 340px at 66% 72%, color-mix(in srgb, var(--coral) 11%, transparent), transparent 70%),
-    radial-gradient(420px 300px at 18% 22%, color-mix(in srgb, var(--cobalt) 9%, transparent), transparent 70%);
+    radial-gradient(560px 380px at 78% 36%, color-mix(in srgb, var(--viridian) 10%, transparent), transparent 72%),
+    radial-gradient(480px 340px at 66% 74%, color-mix(in srgb, var(--ochre) 11%, transparent), transparent 72%),
+    radial-gradient(440px 320px at 16% 24%, color-mix(in srgb, var(--ultramarine) 8%, transparent), transparent 72%),
+    radial-gradient(380px 260px at 88% 82%, color-mix(in srgb, var(--vermilion) 7%, transparent), transparent 74%);
 }
 .dark .cairn-hero-wash {
   background:
-    radial-gradient(520px 360px at 78% 36%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 72%),
-    radial-gradient(460px 340px at 66% 72%, color-mix(in srgb, var(--coral) 13%, transparent), transparent 72%),
-    radial-gradient(420px 300px at 18% 22%, color-mix(in srgb, var(--cobalt) 14%, transparent), transparent 72%);
+    radial-gradient(560px 380px at 78% 36%, color-mix(in srgb, var(--viridian) 14%, transparent), transparent 72%),
+    radial-gradient(480px 340px at 66% 74%, color-mix(in srgb, var(--ochre) 11%, transparent), transparent 72%),
+    radial-gradient(440px 320px at 16% 24%, color-mix(in srgb, var(--ultramarine) 15%, transparent), transparent 72%),
+    radial-gradient(380px 260px at 88% 82%, color-mix(in srgb, var(--vermilion) 10%, transparent), transparent 74%);
+}
+
+/* Museum-placard catalog index label */
+.cairn-placard {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom subtle themed scrollbars */
@@ -191,7 +223,7 @@
   }
   .cairn-card-hover:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
   }
 }
 

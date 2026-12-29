@@ -11,10 +11,10 @@ interface SkillTreeViewProps {
 }
 
 const TIERS: { id: SkillTier; step: string; label: string; subtitle: string; text: string; dot: string; border: string }[] = [
-  { id: "foundation", step: "01", label: "Foundations", subtitle: "First principles and prerequisites", text: "text-cobalt", dot: "bg-cobalt", border: "border-cobalt/40" },
-  { id: "core", step: "02", label: "Core Mechanics", subtitle: "Essential architecture and math", text: "text-teal", dot: "bg-teal", border: "border-teal/40" },
-  { id: "applied", step: "03", label: "Applied Systems", subtitle: "Implementation and debugging", text: "text-coral", dot: "bg-coral", border: "border-coral/40" },
-  { id: "mastery", step: "04", label: "Mastery", subtitle: "Production trade-offs and frontier", text: "text-amber", dot: "bg-amber", border: "border-amber/40" },
+  { id: "foundation", step: "01", label: "Foundations", subtitle: "First principles and prerequisites", text: "text-ultramarine", dot: "bg-ultramarine", border: "border-ultramarine/45" },
+  { id: "core", step: "02", label: "Core Mechanics", subtitle: "Essential architecture and math", text: "text-viridian-ink", dot: "bg-viridian", border: "border-viridian/45" },
+  { id: "applied", step: "03", label: "Applied Systems", subtitle: "Implementation and debugging", text: "text-vermilion-ink", dot: "bg-vermilion", border: "border-vermilion/45" },
+  { id: "mastery", step: "04", label: "Mastery", subtitle: "Production trade-offs and frontier", text: "text-ochre-ink", dot: "bg-ochre", border: "border-ochre/50" },
 ];
 
 export function SkillTreeView({

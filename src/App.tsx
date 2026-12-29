@@ -63,9 +63,9 @@ function resolveInitialRoute(): AppRoute {
 function CairnMark() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="3" y="16.5" width="18" height="4" rx="2" className="fill-cobalt" />
-      <rect x="5.5" y="10.5" width="13" height="4" rx="2" className="fill-teal" />
-      <rect x="8.5" y="4.5" width="7" height="4" rx="2" className="fill-coral" />
+      <rect x="3" y="16.5" width="18" height="4" rx="1.5" className="fill-ultramarine" />
+      <rect x="5.5" y="10.5" width="13" height="4" rx="1.5" className="fill-viridian" />
+      <rect x="8.5" y="4.5" width="7" height="4" rx="1.5" className="fill-vermilion" />
     </svg>
   );
 }
