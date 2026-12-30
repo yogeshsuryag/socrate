@@ -182,7 +182,7 @@ export function StudioView({
           <ToggleGroupItem value="project">Build</ToggleGroupItem>
         </ToggleGroup>
 
-        <div className="cairn-scroll flex max-h-[580px] flex-col gap-1 overflow-y-auto pr-1">
+        <div className="socrate-scroll flex max-h-[580px] flex-col gap-1 overflow-y-auto pr-1">
           {filteredResources.map((res) => {
             const Icon = TYPE_ICON[res.type];
             const isSelected = activeResource?.id === res.id;
@@ -199,7 +199,7 @@ export function StudioView({
                   type="button"
                   onClick={() => onUpdateResourceStatus(res.id, NEXT_STATUS[res.status])}
                   aria-label={`Mark "${res.title}" as ${NEXT_STATUS[res.status]}`}
-                  className="cairn-press mt-0.5 shrink-0 text-muted-foreground hover:text-primary cursor-pointer"
+                  className="socrate-press mt-0.5 shrink-0 text-muted-foreground hover:text-primary cursor-pointer"
                 >
                   {res.status === "completed" ? (
                     <CheckCircle2 className="size-4 text-success" />
@@ -286,7 +286,7 @@ export function StudioView({
                 <h2 className="text-xl font-semibold text-foreground">{activeResource.title}</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {activeResource.author ? `By ${activeResource.author}. ` : ""}
-                  This publisher blocks inline framing, so Cairn links directly to the original page.
+                  This publisher blocks inline framing, so Socrate links directly to the original page.
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   {activeResource.url ? (
@@ -464,7 +464,7 @@ export function StudioView({
           </div>
         </form>
 
-        <div className="cairn-scroll flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pt-1">
+        <div className="socrate-scroll flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pt-1">
           {visibleNotes.map((note) => {
             const res = plan.resources.find((r) => r.id === note.resourceId);
             return (
@@ -478,7 +478,7 @@ export function StudioView({
                       <button
                         type="button"
                         onClick={() => handleJumpToTimestamp(note)}
-                        className="cairn-press inline-flex items-center gap-1 rounded-sm bg-primary/12 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums hover:bg-primary/20 cursor-pointer"
+                        className="socrate-press inline-flex items-center gap-1 rounded-sm bg-primary/12 px-1.5 py-0.5 text-xs font-medium text-primary tabular-nums hover:bg-primary/20 cursor-pointer"
                       >
                         <Play className="size-2.5 fill-current" />
                         {formatTimestamp(note.timestampSec)}

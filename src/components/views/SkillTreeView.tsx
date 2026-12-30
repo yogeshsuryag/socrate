@@ -91,7 +91,7 @@ export function SkillTreeView({
                         }
                       }}
                       className={cn(
-                        "cairn-card-hover flex flex-col gap-2 rounded-xl border p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                        "socrate-card-hover flex flex-col gap-2 rounded-xl border p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
                         isSelected
                           ? "border-primary bg-secondary/80"
                           : isPrereq
@@ -110,7 +110,7 @@ export function SkillTreeView({
                               onToggleTopic(node.id, !node.completed);
                             }}
                             aria-label={`Toggle ${node.title} completion`}
-                            className="cairn-press mt-0.5 text-muted-foreground hover:text-primary cursor-pointer"
+                            className="socrate-press mt-0.5 text-muted-foreground hover:text-primary cursor-pointer"
                           >
                             {node.completed ? (
                               <CheckCircle2 className="size-4 text-success" />
@@ -178,7 +178,7 @@ export function SkillTreeView({
                       key={pid}
                       type="button"
                       onClick={() => setSelectedId(pid)}
-                      className="cairn-press inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
+                      className="socrate-press inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
                     >
                       {p?.completed ? (
                         <CheckCircle2 className="size-3 text-success" />
@@ -215,7 +215,7 @@ export function SkillTreeView({
                     key={r.id}
                     type="button"
                     onClick={() => onOpenResourceInStudio(r.id)}
-                    className="cairn-press flex items-center justify-between gap-2 rounded-lg bg-secondary/70 px-3 py-2 text-left text-xs font-medium text-foreground hover:bg-secondary cursor-pointer"
+                    className="socrate-press flex items-center justify-between gap-2 rounded-lg bg-secondary/70 px-3 py-2 text-left text-xs font-medium text-foreground hover:bg-secondary cursor-pointer"
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <PlayCircle className="size-3.5 shrink-0 text-primary" />

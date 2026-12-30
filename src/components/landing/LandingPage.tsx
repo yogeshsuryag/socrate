@@ -16,7 +16,7 @@ import type { LearningPlan } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const CairnScene3D = lazy(() => import("./CairnScene3D"));
+const SocrateScene3D = lazy(() => import("./SocrateScene3D"));
 
 interface LandingPageProps {
   plans: LearningPlan[];
@@ -29,7 +29,7 @@ type SpecimenTab = "studio" | "tree" | "srs";
 
 const MCP_SNIPPET = "list_plans()       -> LearningPlan[]\nget_plan(id)       -> LearningPlan\nupsert_plan(plan)  -> validated Zod write\nlist_notes(planId) -> timestamped Markdown\nadd_note(note)     -> pin to video MM:SS\nupdate_progress()  -> topic + SM-2 review";
 
-function CairnMark() {
+function SocrateMark() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
       <rect x="3" y="16.5" width="18" height="4" rx="1.5" className="fill-ultramarine" />
@@ -104,9 +104,9 @@ export function LandingPage({
       <header className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-md">
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5 text-foreground">
-            <CairnMark />
+            <SocrateMark />
             <span className="font-[family-name:var(--font-display)] text-lg font-medium tracking-tight">
-              Cairn
+              Socrate
             </span>
           </a>
 
@@ -141,10 +141,10 @@ export function LandingPage({
 
       <main id="main-content" className="flex-1">
         {/* Screen 1: Hero with Museum-Lit 3D Floating Sculpture */}
-        <section id="top" className="cairn-hero-wash flex min-h-[calc(100svh-4rem)] items-center border-b border-border">
+        <section id="top" className="socrate-hero-wash flex min-h-[calc(100svh-4rem)] items-center border-b border-border">
           <div className="wrap grid grid-cols-1 items-center gap-8 py-8 sm:py-14 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-12 lg:py-16">
-            <div className="cairn-fade-in flex flex-col items-start gap-6" data-enter="hero">
-              <p className="cairn-placard text-viridian-ink">
+            <div className="socrate-fade-in flex flex-col items-start gap-6" data-enter="hero">
+              <p className="socrate-placard text-viridian-ink">
                 No. 01 · Local-first learning workspace for engineers
               </p>
               <h1 className="text-4xl font-medium tracking-tight text-foreground sm:text-5xl lg:leading-tight">
@@ -153,7 +153,7 @@ export function LandingPage({
                 inside one study studio.
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Cairn combines a prerequisite skill tree, embedded lecture player, timestamped notebook, and SM-2 review queue in a single local workspace, without browser tab sprawl.
+                Socrate combines a prerequisite skill tree, embedded lecture player, timestamped notebook, and SM-2 review queue in a single local workspace, without browser tab sprawl.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button size="lg" onClick={() => onEnterApp()}>
@@ -188,7 +188,7 @@ export function LandingPage({
                   </div>
                 }
               >
-                <CairnScene3D theme={theme} />
+                <SocrateScene3D theme={theme} />
               </Suspense>
             </div>
           </div>
@@ -199,7 +199,7 @@ export function LandingPage({
           <div className="wrap flex flex-col gap-12">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="flex max-w-2xl flex-col gap-3">
-                <p className="cairn-placard text-muted-foreground">Plate I · Inside the workspace</p>
+                <p className="socrate-placard text-muted-foreground">Plate I · Inside the workspace</p>
                 <h2 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                   Six study views bound to{" "}
                   <em className="italic font-normal text-vermilion-ink">one living plan</em>.
@@ -214,7 +214,7 @@ export function LandingPage({
               {/* Interactive Monograph Specimen Plate */}
               <div className="overflow-hidden rounded-md border border-border bg-card">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary/50 px-5 py-3">
-                  <span className="cairn-placard text-muted-foreground">
+                  <span className="socrate-placard text-muted-foreground">
                     Live Specimen · LLM Systems &amp; Transformer Internals
                   </span>
                   <div role="tablist" aria-label="Workspace specimen views" className="flex items-center gap-1">
@@ -232,7 +232,7 @@ export function LandingPage({
                         aria-selected={specimen === tab.id}
                         onClick={() => setSpecimen(tab.id)}
                         className={cn(
-                          "cairn-press inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer",
+                          "socrate-press inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer",
                           specimen === tab.id
                             ? "border border-border bg-card text-foreground"
                             : "text-muted-foreground hover:text-foreground"
@@ -250,7 +250,7 @@ export function LandingPage({
                     <div className="flex flex-col gap-5">
                       <div className="flex items-center justify-between border-b border-border pb-3">
                         <div>
-                          <p className="cairn-placard text-viridian-ink">Resource 01 · Embedded Lecture</p>
+                          <p className="socrate-placard text-viridian-ink">Resource 01 · Embedded Lecture</p>
                           <h3 className="mt-1 text-lg font-medium text-foreground">
                             Transformers, the tech behind LLMs (3Blue1Brown)
                           </h3>
@@ -293,7 +293,7 @@ export function LandingPage({
                           className="flex flex-col gap-1.5 rounded-sm border border-border bg-background/60 p-3.5"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className={cn("cairn-placard inline-flex items-center gap-1.5", node.text)}>
+                            <span className={cn("socrate-placard inline-flex items-center gap-1.5", node.text)}>
                               <span className={cn("size-1.5 rounded-full", node.dot)} />
                               {node.step} · {node.tier}
                             </span>
@@ -311,7 +311,7 @@ export function LandingPage({
                   {specimen === "srs" && (
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center justify-between">
-                        <span className="cairn-placard text-ochre-ink">SM-2 Queue · Card 1 of 3 due</span>
+                        <span className="socrate-placard text-ochre-ink">SM-2 Queue · Card 1 of 3 due</span>
                         <span className="font-mono text-xs text-muted-foreground tabular-nums">Ease 2.50 · Interval 1d</span>
                       </div>
                       <div className="rounded-sm border border-border bg-secondary/35 p-4">
@@ -337,7 +337,7 @@ export function LandingPage({
               <div className="flex flex-col divide-y divide-border border-y border-border">
                 {INDEX_ROWS.map((row) => (
                   <div key={row.index} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-3 py-3.5">
-                    <span className="cairn-placard flex items-center gap-1.5 text-muted-foreground">
+                    <span className="socrate-placard flex items-center gap-1.5 text-muted-foreground">
                       <span className={cn("size-1.5 rounded-full", row.pigment)} />
                       {row.index}
                     </span>
@@ -357,7 +357,7 @@ export function LandingPage({
           <div className="wrap flex flex-col gap-10">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="flex max-w-xl flex-col gap-2">
-                <p className="cairn-placard text-muted-foreground">Plate II · Curated monographs</p>
+                <p className="socrate-placard text-muted-foreground">Plate II · Curated monographs</p>
                 <h2 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                   Starter paths with verified lectures and readings.
                 </h2>
@@ -380,7 +380,7 @@ export function LandingPage({
                     type="button"
                     onClick={() => onEnterApp(plan.id)}
                     className={cn(
-                      "cairn-card-hover group relative flex flex-col justify-between gap-6 overflow-hidden rounded-md border p-6 text-left cursor-pointer",
+                      "socrate-card-hover group relative flex flex-col justify-between gap-6 overflow-hidden rounded-md border p-6 text-left cursor-pointer",
                       isLead
                         ? "border-ultramarine bg-ultramarine text-primary-foreground"
                         : "border-border bg-card text-foreground"
@@ -396,7 +396,7 @@ export function LandingPage({
                           isLead ? "text-primary-foreground/80" : "text-muted-foreground"
                         )}
                       >
-                        <span className={cn("cairn-placard", isLead ? "text-primary-foreground" : accent.text)}>
+                        <span className={cn("socrate-placard", isLead ? "text-primary-foreground" : accent.text)}>
                           Vol. {accent.numeral} · {plan.level}
                         </span>
                         <span className="font-mono text-xs">
@@ -448,7 +448,7 @@ export function LandingPage({
         <section id="local-agents" className="py-16 sm:py-24">
           <div className="wrap grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
             <div className="flex flex-col items-start gap-4">
-              <p className="cairn-placard text-ochre-ink">Colophon · Local-first &amp; MCP</p>
+              <p className="socrate-placard text-ochre-ink">Colophon · Local-first &amp; MCP</p>
               <h2 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                 Built for local study and{" "}
                 <em className="italic font-normal text-ultramarine">AI agent workflows</em>.
@@ -458,7 +458,7 @@ export function LandingPage({
               </p>
               <div className="pt-1">
                 <Button size="lg" onClick={() => onEnterApp()}>
-                  Launch Cairn Workspace
+                  Launch Socrate Workspace
                   <ArrowRight data-icon="inline-end" />
                 </Button>
               </div>
@@ -478,10 +478,10 @@ export function LandingPage({
       <footer className="border-t border-border py-6">
         <div className="wrap flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-2 font-[family-name:var(--font-display)] font-medium text-foreground">
-            <CairnMark />
-            Cairn
+            <SocrateMark />
+            Socrate
           </span>
-          <span className="cairn-placard text-muted-foreground">Local-first structured learning workspace</span>
+          <span className="socrate-placard text-muted-foreground">Local-first structured learning workspace</span>
         </div>
       </footer>
     </div>

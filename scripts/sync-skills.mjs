@@ -7,26 +7,26 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
-const SOURCE_DIR = path.join(REPO_ROOT, "skills", "cairn-learning-plan");
+const SOURCE_DIR = path.join(REPO_ROOT, "skills", "socrate-learning-plan");
 
 const REPO_TARGETS = [
-  path.join(REPO_ROOT, ".agents", "skills", "cairn-learning-plan"),
-  path.join(REPO_ROOT, ".claude", "skills", "cairn-learning-plan"),
-  path.join(REPO_ROOT, ".cursor", "skills", "cairn-learning-plan"),
+  path.join(REPO_ROOT, ".agents", "skills", "socrate-learning-plan"),
+  path.join(REPO_ROOT, ".claude", "skills", "socrate-learning-plan"),
+  path.join(REPO_ROOT, ".cursor", "skills", "socrate-learning-plan"),
 ];
 
 const HOME = os.homedir();
 const GLOBAL_TARGETS = [
-  path.join(HOME, ".agents", "skills", "cairn-learning-plan"),
-  path.join(HOME, ".claude", "skills", "cairn-learning-plan"),
-  path.join(HOME, ".cursor", "skills", "cairn-learning-plan"),
+  path.join(HOME, ".agents", "skills", "socrate-learning-plan"),
+  path.join(HOME, ".claude", "skills", "socrate-learning-plan"),
+  path.join(HOME, ".cursor", "skills", "socrate-learning-plan"),
 ];
 
 function listFiles(dir, base = dir) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === ".cairn-repo-path") continue;
+    if (entry.name === ".socrate-repo-path") continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...listFiles(full, base));
     else out.push(path.relative(base, full));
@@ -44,7 +44,7 @@ function copySkill(src, dest, writeRepoPointer = false) {
     fs.copyFileSync(from, to);
   }
   if (writeRepoPointer) {
-    fs.writeFileSync(path.join(dest, ".cairn-repo-path"), REPO_ROOT + "\n", "utf8");
+    fs.writeFileSync(path.join(dest, ".socrate-repo-path"), REPO_ROOT + "\n", "utf8");
   }
 }
 

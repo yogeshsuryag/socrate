@@ -3,7 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CairnStore, resolveDataPath } from "../shared/storage";
+import { SocrateStore, resolveDataPath } from "../shared/storage";
 import { computePlanStats, parseTimestamp, type ReviewQuality } from "../shared/srs";
 import { extractYouTubeId, validateLearningPlan } from "../shared/validate";
 import type { MasteryLevel, ResourceStatus } from "../shared/schema";
@@ -11,10 +11,10 @@ import type { MasteryLevel, ResourceStatus } from "../shared/schema";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
-const RUNTIME_DIR = path.join(REPO_ROOT, ".cairn");
+const RUNTIME_DIR = path.join(REPO_ROOT, ".socrate");
 const PID_FILE = path.join(RUNTIME_DIR, "server.pid");
 const LOG_FILE = path.join(RUNTIME_DIR, "server.log");
-const DEFAULT_PORT = Number(process.env.CAIRN_PORT || 3456);
+const DEFAULT_PORT = Number(process.env.SOCRATE_PORT || 3456);
 
 function emit(payload: Record<string, unknown>, exitCode = 0): never {
   process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
@@ -82,7 +82,7 @@ async function checkHealth(port: number): Promise<boolean> {
 }
 
 function getSchemaSpec() {
-  const schemaPath = path.join(REPO_ROOT, "skills", "cairn-learning-plan", "references", "schema.json");
+  const schemaPath = path.join(REPO_ROOT, "skills", "socrate-learning-plan", "references", "schema.json");
   if (fs.existsSync(schemaPath)) {
     return JSON.parse(fs.readFileSync(schemaPath, "utf8"));
   }
@@ -113,7 +113,7 @@ async function verifySingleResource(
   timeoutMs: number
 ): Promise<LinkCheckItem> {
   const ytId = res.type === "video" ? extractYouTubeId(res.url, res.youtubeId) : undefined;
-  const ua = "Mozilla/5.0 (compatible; CairnLinkVerifier/1.0)";
+  const ua = "Mozilla/5.0 (compatible; SocrateLinkVerifier/1.0)";
 
   if (ytId) {
     const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${ytId}`)}&format=json`;
@@ -258,12 +258,12 @@ async function runVerifyLinks(filePath: string, writeBack: boolean, timeoutMs: n
 async function main() {
   const [, , cmd, ...rest] = process.argv;
   const { positional, flags } = parseFlags(rest);
-  const store = new CairnStore();
+  const store = new SocrateStore();
 
   if (!cmd || cmd === "--help" || cmd === "help") {
     emit({
       ok: true,
-      usage: "pnpm cairn <command> [options]",
+      usage: "pnpm socrate <command> [options]",
       commands: [
         "setup", "doctor", "start [--port 3456] [--rebuild]", "stop", "status",
         "schema", "validate <file>", "verify-links <file> [--write] [--timeout 8000]",
@@ -348,7 +348,7 @@ async function main() {
       cwd: REPO_ROOT,
       detached: true,
       stdio: ["ignore", outFd, outFd],
-      env: { ...process.env, CAIRN_PORT: String(port) },
+      env: { ...process.env, SOCRATE_PORT: String(port) },
     });
     child.unref();
     fs.closeSync(outFd);
@@ -376,7 +376,7 @@ async function main() {
   if (cmd === "stop") {
     const info = readPidFile();
     if (!info) {
-      emit({ ok: true, stopped: false, message: "No running Cairn server PID file found." });
+      emit({ ok: true, stopped: false, message: "No running Socrate server PID file found." });
     }
     let stopped = false;
     if (isPidAlive(info.pid)) {
@@ -413,7 +413,7 @@ async function main() {
 
   if (cmd === "validate") {
     const file = positional[0];
-    if (!file) emit({ ok: false, error: "Usage: pnpm cairn validate <file>" }, 1);
+    if (!file) emit({ ok: false, error: "Usage: pnpm socrate validate <file>" }, 1);
     const abs = path.resolve(file);
     if (!fs.existsSync(abs)) emit({ ok: false, error: `File not found: ${abs}` }, 1);
     let raw: unknown;
@@ -444,7 +444,7 @@ async function main() {
 
   if (cmd === "verify-links") {
     const file = positional[0];
-    if (!file) emit({ ok: false, error: "Usage: pnpm cairn verify-links <file> [--write] [--timeout 8000]" }, 1);
+    if (!file) emit({ ok: false, error: "Usage: pnpm socrate verify-links <file> [--write] [--timeout 8000]" }, 1);
     const writeBack = Boolean(flags.write);
     const timeoutMs = Number(flags.timeout || 8000);
     const report = await runVerifyLinks(file, writeBack, timeoutMs);
@@ -453,7 +453,7 @@ async function main() {
 
   if (cmd === "import") {
     const file = positional[0];
-    if (!file) emit({ ok: false, error: "Usage: pnpm cairn import <file> [--verify-links]" }, 1);
+    if (!file) emit({ ok: false, error: "Usage: pnpm socrate import <file> [--verify-links]" }, 1);
     const abs = path.resolve(file);
     if (!fs.existsSync(abs)) emit({ ok: false, error: `File not found: ${abs}` }, 1);
     let raw: unknown;
@@ -519,7 +519,7 @@ async function main() {
 
   if (cmd === "get") {
     const planId = positional[0];
-    if (!planId) emit({ ok: false, error: "Usage: pnpm cairn get <planId>" }, 1);
+    if (!planId) emit({ ok: false, error: "Usage: pnpm socrate get <planId>" }, 1);
     const plan = store.getPlan(planId);
     if (!plan) emit({ ok: false, error: `Plan not found: ${planId}` }, 1);
     emit({ ok: true, plan });
@@ -537,7 +537,7 @@ async function main() {
     const planId = positional[0];
     const content = typeof flags.content === "string" ? flags.content : positional.slice(1).join(" ");
     if (!planId || !content.trim()) {
-      emit({ ok: false, error: "Usage: pnpm cairn add-note <planId> --content <text> [--topic <id>] [--resource <id>] [--timestamp <sec|MM:SS>]" }, 1);
+      emit({ ok: false, error: "Usage: pnpm socrate add-note <planId> --content <text> [--topic <id>] [--resource <id>] [--timestamp <sec|MM:SS>]" }, 1);
     }
     if (!store.getPlan(planId)) {
       emit({ ok: false, error: `Plan not found: ${planId}` }, 1);
@@ -561,9 +561,9 @@ async function main() {
   if (cmd === "progress") {
     const planId = positional[0];
     if (!planId) {
-      emit({ ok: false, error: "Usage: pnpm cairn progress <planId> [--topic <id> --done|--undone] [--resource <id> --status <status>] [--srs <id> --quality <again|hard|good|easy>]" }, 1);
+      emit({ ok: false, error: "Usage: pnpm socrate progress <planId> [--topic <id> --done|--undone] [--resource <id> --status <status>] [--srs <id> --quality <again|hard|good|easy>]" }, 1);
     }
-    const patch: Parameters<CairnStore["updateProgress"]>[1] = {};
+    const patch: Parameters<SocrateStore["updateProgress"]>[1] = {};
     if (typeof flags.topic === "string") {
       patch.topicId = flags.topic;
       patch.topicCompleted = !flags.undone;

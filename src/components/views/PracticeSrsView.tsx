@@ -86,7 +86,7 @@ export function PracticeSrsView({
             </h3>
 
             {revealed ? (
-              <div className="cairn-fade-in flex flex-col gap-4">
+              <div className="socrate-fade-in flex flex-col gap-4">
                 <div className="rounded-lg bg-secondary/60 p-4 text-sm leading-relaxed text-foreground">
                   {currentCard.back}
                 </div>
@@ -171,7 +171,7 @@ export function PracticeSrsView({
             return (
               <div
                 key={ex.id}
-                className="cairn-card-hover flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
+                className="socrate-card-hover flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1">

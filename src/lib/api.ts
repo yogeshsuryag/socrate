@@ -2,7 +2,7 @@ import type { LearningPlan, MasteryLevel, Note, ResourceStatus, StoreData } from
 import { reviewSrsCard, type ReviewQuality } from "@shared/srs";
 import { STARTER_NOTES, STARTER_PLANS } from "@shared/starter-plans";
 
-const LOCAL_STORAGE_KEY = "cairn.store.v1";
+const LOCAL_STORAGE_KEY = "socrate.store.v1";
 
 export type SyncMode = "server" | "local";
 

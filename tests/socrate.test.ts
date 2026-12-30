@@ -46,7 +46,7 @@ const SAMPLE_NOTES: Note[] = [
   },
 ];
 
-import { CairnStore } from "../shared/storage";
+import { SocrateStore } from "../shared/storage";
 
 describe("Starter plans & schema integrity", () => {
   it("validates all 3 starter learning paths against LearningPlanSchema", () => {
@@ -96,11 +96,11 @@ describe("SM-2 spaced repetition & timestamps", () => {
   });
 });
 
-describe("CairnStore shared persistence", () => {
+describe("SocrateStore shared persistence", () => {
   it("seeds, persists notes, and updates progress atomically", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cairn-test-"));
-    const dataPath = path.join(tmpDir, "cairn-data.json");
-    const store = new CairnStore(dataPath);
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "socrate-test-"));
+    const dataPath = path.join(tmpDir, "socrate-data.json");
+    const store = new SocrateStore(dataPath);
 
     const plans = store.listPlans();
     expect(plans.length).toBe(3);

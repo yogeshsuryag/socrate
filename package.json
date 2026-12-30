@@ -1,5 +1,5 @@
 {
-  "name": "cairn-learning-system",
+  "name": "socrate-learning-system",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "cairn": "tsx cli/cairn.ts",
+    "socrate": "tsx cli/socrate.ts",
     "skills:sync": "node scripts/sync-skills.mjs",
     "skills:check": "node scripts/sync-skills.mjs --check",
     "skills:install-global": "node scripts/sync-skills.mjs --global"

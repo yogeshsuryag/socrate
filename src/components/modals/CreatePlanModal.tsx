@@ -29,7 +29,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
-const BYO_KEY_STORAGE = "cairn.byo.llm.v1";
+const BYO_KEY_STORAGE = "socrate.byo.llm.v1";
 
 interface CreatePlanModalProps {
   open: boolean;
@@ -204,7 +204,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
     setGenerating(true);
     try {
       const prompt = [
-        "Return ONLY valid JSON matching the Cairn LearningPlan schema (no markdown fences).",
+        "Return ONLY valid JSON matching the Socrate LearningPlan schema (no markdown fences).",
         `Subject: ${subject}`,
         `Level: ${level}, Weekly Hours: ${weeklyHours}, Learning Style: ${learningStyle}`,
         `Goal: ${goal}`,
@@ -222,7 +222,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
           model: apiModel,
           temperature: 0.3,
           messages: [
-            { role: "system", content: "You output strict JSON for the Cairn learning system. Never fabricate URLs." },
+            { role: "system", content: "You output strict JSON for the Socrate learning system. Never fabricate URLs." },
             { role: "user", content: prompt },
           ],
         }),
@@ -240,7 +240,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
     }
   };
 
-  const agentPrompt = `Use the cairn-learning-plan skill to create a complete, link-verified learning plan in Cairn for "${subject.trim() || "Distributed Consensus & Raft"}" (level: ${level}, ${weeklyHours || "6"} hrs/week, style: ${learningStyle}${goal.trim() ? `, goal: ${goal.trim()}` : ""}). Start Cairn locally if needed, validate and verify all links with pnpm cairn, import the plan, and share the local URL.`;
+  const agentPrompt = `Use the socrate-learning-plan skill to create a complete, link-verified learning plan in Socrate for "${subject.trim() || "Distributed Consensus & Raft"}" (level: ${level}, ${weeklyHours || "6"} hrs/week, style: ${learningStyle}${goal.trim() ? `, goal: ${goal.trim()}` : ""}). Start Socrate locally if needed, validate and verify all links with pnpm socrate, import the plan, and share the local URL.`;
 
   const handleCopyAgentPrompt = async () => {
     try {
@@ -285,7 +285,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
 
           <TabsContent value="agent" className="flex flex-col gap-4">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Run Cairn unattended with Claude Code, Codex, Cursor, Gemini CLI, or OpenCode. Your agent uses its own model and web search—no API key required—and new plans appear here automatically without reloading.
+              Run Socrate unattended with Claude Code, Codex, Cursor, Gemini CLI, or OpenCode. Your agent uses its own model and web search—no API key required—and new plans appear here automatically without reloading.
             </p>
             <FieldGroup>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -430,7 +430,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
                 <FieldLabel htmlFor="json-file">Upload Plan JSON</FieldLabel>
                 <Input id="json-file" type="file" accept=".json,application/json" onChange={handleFileUpload} />
                 <FieldDescription>
-                  Validated against Cairn's Zod schema (compatible with the bundled MCP server and SKILL.md).
+                  Validated against Socrate's Zod schema (compatible with the bundled MCP server and SKILL.md).
                 </FieldDescription>
               </Field>
               <Field>
@@ -470,7 +470,7 @@ export function CreatePlanModal({ open, onOpenChange, onSavePlan }: CreatePlanMo
                 <div>
                   <AlertTitle>Local-only API key</AlertTitle>
                   <AlertDescription>
-                    Your OpenAI-compatible key stays strictly in browser localStorage and is never committed or sent to any Cairn backend. Generated plans never fabricate URLs—resource links are left blank for verification.
+                    Your OpenAI-compatible key stays strictly in browser localStorage and is never committed or sent to any Socrate backend. Generated plans never fabricate URLs—resource links are left blank for verification.
                   </AlertDescription>
                 </div>
               </Alert>

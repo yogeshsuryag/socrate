@@ -2,11 +2,11 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { URL } from "node:url";
-import { CairnStore } from "../shared/storage";
+import { SocrateStore } from "../shared/storage";
 import { validateLearningPlan } from "../shared/validate";
 
-const PORT = Number(process.env.CAIRN_PORT || 3456);
-const store = new CairnStore();
+const PORT = Number(process.env.SOCRATE_PORT || 3456);
+const store = new SocrateStore();
 const DIST_DIR = path.resolve(process.cwd(), "dist");
 
 const MIME_TYPES: Record<string, string> = {
@@ -132,7 +132,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/api/health") {
       return sendJson(res, 200, {
         ok: true,
-        service: "cairn-api",
+        service: "socrate-api",
         port: PORT,
         dataPath: dataFilePath,
         staticReady: fs.existsSync(path.join(DIST_DIR, "index.html")),
@@ -201,7 +201,7 @@ const server = http.createServer(async (req, res) => {
     const progressMatch = p.match(/^\/api\/plans\/([^/]+)\/progress$/);
     if (progressMatch && req.method === "PATCH") {
       const planId = decodeURIComponent(progressMatch[1]);
-      const body = (await readBody(req)) as Parameters<CairnStore["updateProgress"]>[1];
+      const body = (await readBody(req)) as Parameters<SocrateStore["updateProgress"]>[1];
       const updated = store.updateProgress(planId, body);
       if (updated) broadcastState();
       return updated
@@ -260,5 +260,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Cairn local server listening on http://127.0.0.1:${PORT}`);
+  console.log(`Socrate local server listening on http://127.0.0.1:${PORT}`);
 });

@@ -466,7 +466,7 @@ export const STARTER_PLANS: LearningPlan[] = [
         url: "https://lilianweng.github.io/posts/2023-06-23-agent/",
         embeddable: true,
         durationMinutes: 30,
-        whyItMatters: "Foundational taxonomy of planning, memory, and tool use; embeds directly inside Cairn.",
+        whyItMatters: "Foundational taxonomy of planning, memory, and tool use; embeds directly inside Socrate.",
         status: "not_started",
       },
       {

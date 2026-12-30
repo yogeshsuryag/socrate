@@ -1,8 +1,8 @@
-# Cairn — Structured Learning System
+# Socrate — Structured Learning System
 
-Cairn is a local-first structured learning workspace that turns a learning goal into a **skill tree**, **timed roadmap**, **ranked playlist of embedded videos and readings**, **timestamped study notebook**, **SM-2 spaced repetition deck**, **assessment rubric**, and **weekly study schedule**.
+Socrate is a local-first structured learning workspace that turns a learning goal into a **skill tree**, **timed roadmap**, **ranked playlist of embedded videos and readings**, **timestamped study notebook**, **SM-2 spaced repetition deck**, **assessment rubric**, and **weekly study schedule**.
 
-It ships with three fully populated starter paths tailored for ML and AI engineering—every YouTube lecture and reading link verified—plus a local API server, an **MCP server** for AI agents, and a reusable **agent skill** (`skills/cairn-learning-plan/SKILL.md`).
+It ships with three fully populated starter paths tailored for ML and AI engineering—every YouTube lecture and reading link verified—plus a local API server, an **MCP server** for AI agents, and a reusable **agent skill** (`skills/socrate-learning-plan/SKILL.md`).
 
 ## Features
 
@@ -17,39 +17,39 @@ It ships with three fully populated starter paths tailored for ML and AI enginee
 - **Progress & Assessment Rubric**: Observable mastery indicators and 4-level self-assessment criteria (`Not Yet` → `Mastered`).
 - **Weekly Study Schedule**: 7-day plan balancing Theory, Practice, Spaced Review, and Rest.
 - **Create, Import & BYO-Key Plans**: Build manually, import validated JSON, or draft with a local-only OpenAI-compatible API key (stored strictly in `localStorage`, never committed, never fabricating URLs).
-- **Shared Storage & Static Fallback**: Runs against a local Node API server sharing `data/cairn-data.json` with the MCP server, and gracefully falls back to browser `localStorage` when served as a static build.
+- **Shared Storage & Static Fallback**: Runs against a local Node API server sharing `data/socrate-data.json` with the MCP server, and gracefully falls back to browser `localStorage` when served as a static build.
 
 ## Run Unattended with Any Coding Agent (No API Key Needed)
 
-Cairn ships with a portable **Agent Skill** (`skills/cairn-learning-plan/SKILL.md`), root agent discovery files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), and a non-interactive JSON CLI (`pnpm cairn`). Any coding agent — **Claude Code, Codex, Cursor, Gemini CLI, or OpenCode** — can install and start Cairn locally, research real resources with its own model and web access, verify every link, and import the plan unattended.
+Socrate ships with a portable **Agent Skill** (`skills/socrate-learning-plan/SKILL.md`), root agent discovery files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), and a non-interactive JSON CLI (`pnpm socrate`). Any coding agent — **Claude Code, Codex, Cursor, Gemini CLI, or OpenCode** — can install and start Socrate locally, research real resources with its own model and web access, verify every link, and import the plan unattended.
 
 Just give your coding agent a prompt like:
-> *"Use the cairn-learning-plan skill to build a learning plan for Distributed Consensus & Raft."*
+> *"Use the socrate-learning-plan skill to build a learning plan for Distributed Consensus & Raft."*
 
-### Global Skill Installation (use Cairn from any folder)
+### Global Skill Installation (use Socrate from any folder)
 ```bash
 pnpm skills:install-global
 ```
-This installs `cairn-learning-plan` into `~/.agents/skills/`, `~/.claude/skills/`, and `~/.cursor/skills/` with a `.cairn-repo-path` pointer back to this repo. To keep repo-local mirrors (`.agents/skills`, `.claude/skills`, `.cursor/skills`) in sync after editing `skills/cairn-learning-plan/`, run `pnpm skills:sync`.
+This installs `socrate-learning-plan` into `~/.agents/skills/`, `~/.claude/skills/`, and `~/.cursor/skills/` with a `.socrate-repo-path` pointer back to this repo. To keep repo-local mirrors (`.agents/skills`, `.claude/skills`, `.cursor/skills`) in sync after editing `skills/socrate-learning-plan/`, run `pnpm skills:sync`.
 
-### Non-Interactive CLI (`pnpm cairn <command>`)
-All commands emit JSON and exit `0` (ok), `1` (error), or `2` (validation/link failure). Plans imported via CLI appear automatically in any open Cairn browser tab over SSE (`/api/events`) without reloading.
+### Non-Interactive CLI (`pnpm socrate <command>`)
+All commands emit JSON and exit `0` (ok), `1` (error), or `2` (validation/link failure). Plans imported via CLI appear automatically in any open Socrate browser tab over SSE (`/api/events`) without reloading.
 
 ```bash
 pnpm install                         # required once on a fresh copy
-pnpm cairn setup                     # build dist/ if missing
-pnpm cairn start                     # start local server in background (idempotent), prints URL
-pnpm cairn status                    # check running status, port, and plan count
-pnpm cairn stop                      # stop background server
-pnpm cairn schema                    # print LearningPlan JSON schema
-pnpm cairn validate <file.json>      # validate Zod schema + topicId/prerequisite integrity
-pnpm cairn verify-links <file.json> --write  # check YouTube oEmbed + HTTP reachability & iframe headers
-pnpm cairn import <file.json>        # validate and import into data/cairn-data.json
-pnpm cairn list                      # list all plans with progress & due SRS counts
-pnpm cairn get <planId>              # fetch full plan JSON
-pnpm cairn notes <planId>            # list notes for a plan
-pnpm cairn add-note <planId> --content "..." --timestamp 10:42
-pnpm cairn progress <planId> --topic <id> --done
+pnpm socrate setup                     # build dist/ if missing
+pnpm socrate start                     # start local server in background (idempotent), prints URL
+pnpm socrate status                    # check running status, port, and plan count
+pnpm socrate stop                      # stop background server
+pnpm socrate schema                    # print LearningPlan JSON schema
+pnpm socrate validate <file.json>      # validate Zod schema + topicId/prerequisite integrity
+pnpm socrate verify-links <file.json> --write  # check YouTube oEmbed + HTTP reachability & iframe headers
+pnpm socrate import <file.json>        # validate and import into data/socrate-data.json
+pnpm socrate list                      # list all plans with progress & due SRS counts
+pnpm socrate get <planId>              # fetch full plan JSON
+pnpm socrate notes <planId>            # list notes for a plan
+pnpm socrate add-note <planId> --content "..." --timestamp 10:42
+pnpm socrate progress <planId> --topic <id> --done
 ```
 
 ## Quick Start
@@ -61,7 +61,7 @@ pnpm dev
 
 - Web app: `http://localhost:5173`
 - Local API server: `http://127.0.0.1:3456`
-- Shared data file: `./data/cairn-data.json` (override with `CAIRN_DATA_PATH`)
+- Shared data file: `./data/socrate-data.json` (override with `SOCRATE_DATA_PATH`)
 
 ### Production Build & Tests
 
@@ -73,7 +73,7 @@ pnpm build
 
 ## MCP Server Configuration
 
-Cairn includes a stdio MCP server at `mcp/index.ts` exposing 6 tools:
+Socrate includes a stdio MCP server at `mcp/index.ts` exposing 6 tools:
 - `list_plans` — list plans with completion stats and due SRS counts
 - `get_plan` — fetch full plan details by ID
 - `upsert_plan` — create or update a plan from validated JSON
@@ -86,11 +86,11 @@ Example MCP client config (Cursor / Claude Desktop):
 ```json
 {
   "mcpServers": {
-    "cairn": {
+    "socrate": {
       "command": "pnpm",
       "args": ["--dir", "/workspace/learning-system", "mcp"],
       "env": {
-        "CAIRN_DATA_PATH": "/workspace/learning-system/data/cairn-data.json"
+        "SOCRATE_DATA_PATH": "/workspace/learning-system/data/socrate-data.json"
       }
     }
   }
@@ -99,7 +99,7 @@ Example MCP client config (Cursor / Claude Desktop):
 
 ## Agent Skill
 
-Copy or reference `skills/cairn-learning-plan/SKILL.md` so agents know how to verify YouTube IDs (via oEmbed) and reading URLs before saving a plan through `upsert_plan`.
+Copy or reference `skills/socrate-learning-plan/SKILL.md` so agents know how to verify YouTube IDs (via oEmbed) and reading URLs before saving a plan through `upsert_plan`.
 
 ## Plan JSON Schema
 

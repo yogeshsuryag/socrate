@@ -51,7 +51,7 @@ import { cn } from "@/lib/utils";
 type WorkspaceTab = "studio" | "tree" | "roadmap" | "practice" | "rubric" | "schedule";
 type AppRoute = "landing" | "workspace";
 
-const THEME_KEY = "cairn.theme.v1";
+const THEME_KEY = "socrate.theme.v1";
 
 function resolveInitialRoute(): AppRoute {
   if (typeof window === "undefined") return "landing";
@@ -61,7 +61,7 @@ function resolveInitialRoute(): AppRoute {
   return "landing";
 }
 
-function CairnMark() {
+function SocrateMark() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
       <rect x="3" y="16.5" width="18" height="4" rx="1.5" className="fill-ultramarine" />
@@ -216,10 +216,10 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${activePlan.id}.cairn.json`;
+    a.download = `${activePlan.id}.socrate.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(`Exported ${activePlan.id}.cairn.json`);
+    toast.success(`Exported ${activePlan.id}.socrate.json`);
   };
 
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
@@ -269,14 +269,14 @@ export function App() {
               </SheetTrigger>
               <SheetContent>
                 <SheetTitle className="flex items-center gap-2 text-base font-semibold">
-                  <CairnMark />
+                  <SocrateMark />
                   Learning Paths
                 </SheetTitle>
                 <SheetDescription className="mt-1 text-xs text-muted-foreground">
                   Choose a path or create a new curriculum.
                 </SheetDescription>
                 <Separator className="my-4" />
-                <div className="cairn-scroll flex flex-1 flex-col gap-2 overflow-y-auto">
+                <div className="socrate-scroll flex flex-1 flex-col gap-2 overflow-y-auto">
                   {plans.map((p) => {
                     const st = computePlanStats(p);
                     const isActive = p.id === activePlan?.id;
@@ -286,7 +286,7 @@ export function App() {
                         type="button"
                         onClick={() => handleSelectPlan(p.id)}
                         className={cn(
-                          "cairn-press flex flex-col gap-1.5 rounded-lg border p-3 text-left cursor-pointer",
+                          "socrate-press flex flex-col gap-1.5 rounded-lg border p-3 text-left cursor-pointer",
                           isActive
                             ? "border-primary/50 bg-secondary"
                             : "border-transparent bg-transparent hover:bg-secondary/60"
@@ -332,11 +332,11 @@ export function App() {
             <button
               type="button"
               onClick={() => navigateTo("landing")}
-              title="Back to Cairn overview"
-              className="cairn-press flex items-center gap-2 rounded-md py-1 text-foreground hover:opacity-85 cursor-pointer"
+              title="Back to Socrate overview"
+              className="socrate-press flex items-center gap-2 rounded-md py-1 text-foreground hover:opacity-85 cursor-pointer"
             >
-              <CairnMark />
-              <span className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight sm:text-lg">Cairn</span>
+              <SocrateMark />
+              <span className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight sm:text-lg">Socrate</span>
             </button>
 
             <span className="hidden text-border md:inline">/</span>
@@ -448,7 +448,7 @@ export function App() {
                       aria-selected={isActive}
                       onClick={() => setActiveTab(item.id)}
                       className={cn(
-                        "cairn-press inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium cursor-pointer",
+                        "socrate-press inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium cursor-pointer",
                         isActive
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"

@@ -75,7 +75,7 @@ export function ScheduleView({ plan, onToggleBlock }: ScheduleViewProps) {
                         type="button"
                         onClick={() => onToggleBlock(block.id, !block.completed)}
                         className={cn(
-                          "cairn-press flex flex-col gap-2 rounded-lg p-2.5 text-left cursor-pointer",
+                          "socrate-press flex flex-col gap-2 rounded-lg p-2.5 text-left cursor-pointer",
                           block.completed
                             ? "bg-success/12"
                             : meta.tileClass

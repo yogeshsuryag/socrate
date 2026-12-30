@@ -14,10 +14,10 @@ import { reviewSrsCard, type ReviewQuality } from "./srs";
 import { STARTER_NOTES, STARTER_PLANS } from "./starter-plans";
 
 export function resolveDataPath(): string {
-  if (process.env.CAIRN_DATA_PATH) {
-    return path.resolve(process.env.CAIRN_DATA_PATH);
+  if (process.env.SOCRATE_DATA_PATH) {
+    return path.resolve(process.env.SOCRATE_DATA_PATH);
   }
-  return path.resolve(process.cwd(), "data", "cairn-data.json");
+  return path.resolve(process.cwd(), "data", "socrate-data.json");
 }
 
 function getDefaultData(): StoreData {
@@ -28,7 +28,7 @@ function getDefaultData(): StoreData {
   };
 }
 
-export class CairnStore {
+export class SocrateStore {
   private readonly filePath: string;
 
   constructor(filePath: string = resolveDataPath()) {

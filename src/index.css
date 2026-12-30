@@ -165,14 +165,14 @@
 }
 
 /* Painterly museum pigment wash for the 3D hero (Ultramarine + Viridian + Ochre, zero violet) */
-.cairn-hero-wash {
+.socrate-hero-wash {
   background:
     radial-gradient(560px 380px at 78% 36%, color-mix(in srgb, var(--viridian) 10%, transparent), transparent 72%),
     radial-gradient(480px 340px at 66% 74%, color-mix(in srgb, var(--ochre) 11%, transparent), transparent 72%),
     radial-gradient(440px 320px at 16% 24%, color-mix(in srgb, var(--ultramarine) 8%, transparent), transparent 72%),
     radial-gradient(380px 260px at 88% 82%, color-mix(in srgb, var(--vermilion) 7%, transparent), transparent 74%);
 }
-.dark .cairn-hero-wash {
+.dark .socrate-hero-wash {
   background:
     radial-gradient(560px 380px at 78% 36%, color-mix(in srgb, var(--viridian) 14%, transparent), transparent 72%),
     radial-gradient(480px 340px at 66% 74%, color-mix(in srgb, var(--ochre) 11%, transparent), transparent 72%),
@@ -181,7 +181,7 @@
 }
 
 /* Museum-placard catalog index label */
-.cairn-placard {
+.socrate-placard {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -190,48 +190,48 @@
 }
 
 /* Custom subtle themed scrollbars */
-.cairn-scroll {
+.socrate-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
-.cairn-scroll::-webkit-scrollbar {
+.socrate-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-.cairn-scroll::-webkit-scrollbar-track {
+.socrate-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-.cairn-scroll::-webkit-scrollbar-thumb {
+.socrate-scroll::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
   border-radius: 999px;
 }
-.cairn-scroll::-webkit-scrollbar-thumb:hover {
+.socrate-scroll::-webkit-scrollbar-thumb:hover {
   background-color: var(--scrollbar-thumb-hover);
 }
 
 /* Restrained motion (Emil Kowalski philosophy) */
-.cairn-press {
+.socrate-press {
   transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
-.cairn-press:active:not(:disabled) {
+.socrate-press:active:not(:disabled) {
   transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cairn-card-hover {
+  .socrate-card-hover {
     transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
   }
-  .cairn-card-hover:hover {
+  .socrate-card-hover:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
   }
 }
 
-.cairn-fade-in {
-  animation: cairn-enter 220ms var(--ease-out) both;
+.socrate-fade-in {
+  animation: socrate-enter 220ms var(--ease-out) both;
 }
 
-@keyframes cairn-enter {
+@keyframes socrate-enter {
   from {
     opacity: 0;
     transform: translateY(4px) scale(0.985);
@@ -246,9 +246,9 @@
   html {
     scroll-behavior: auto;
   }
-  .cairn-press,
-  .cairn-card-hover,
-  .cairn-fade-in {
+  .socrate-press,
+  .socrate-card-hover,
+  .socrate-fade-in {
     animation: none !important;
     transition-duration: 0.01ms !important;
     transform: none !important;

@@ -8,13 +8,13 @@ import { STARTER_PLANS } from "../shared/starter-plans";
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const TSX_BIN = path.join(REPO_ROOT, "node_modules", ".bin", process.platform === "win32" ? "tsx.cmd" : "tsx");
-const CLI_PATH = path.join(REPO_ROOT, "cli", "cairn.ts");
+const CLI_PATH = path.join(REPO_ROOT, "cli", "socrate.ts");
 
 function runCli(args: string[], dataPath: string): Promise<{ status: number | null; stdout: string; stderr: string; json: any }> {
   return new Promise((resolve) => {
     const child = spawn(TSX_BIN, [CLI_PATH, ...args], {
       cwd: REPO_ROOT,
-      env: { ...process.env, CAIRN_DATA_PATH: dataPath },
+      env: { ...process.env, SOCRATE_DATA_PATH: dataPath },
     });
     let stdout = "";
     let stderr = "";
@@ -32,15 +32,15 @@ function runCli(args: string[], dataPath: string): Promise<{ status: number | nu
   });
 }
 
-describe("Cairn non-interactive CLI", () => {
+describe("Socrate non-interactive CLI", () => {
   let tmpDir: string;
   let dataPath: string;
   let mockServer: http.Server;
   let mockPort: number;
 
   beforeAll(async () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cairn-cli-test-"));
-    dataPath = path.join(tmpDir, "cairn-data.json");
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "socrate-cli-test-"));
+    dataPath = path.join(tmpDir, "socrate-data.json");
 
     mockServer = http.createServer((req, res) => {
       if (req.url === "/embeddable") {
@@ -205,7 +205,7 @@ describe("Cairn non-interactive CLI", () => {
     expect(prog.json.stats.completedTopics).toBeGreaterThanOrEqual(1);
   });
 
-  it("keeps mirrored agent skill directories in sync with canonical skills/cairn-learning-plan", () => {
+  it("keeps mirrored agent skill directories in sync with canonical skills/socrate-learning-plan", () => {
     const syncCheck = spawnSync("node", [path.join(REPO_ROOT, "scripts", "sync-skills.mjs"), "--check"], {
       cwd: REPO_ROOT,
       encoding: "utf8",
@@ -214,7 +214,7 @@ describe("Cairn non-interactive CLI", () => {
   });
 
   it("validates the bundled SKILL example-plan.json cleanly", async () => {
-    const examplePath = path.join(REPO_ROOT, "skills", "cairn-learning-plan", "references", "example-plan.json");
+    const examplePath = path.join(REPO_ROOT, "skills", "socrate-learning-plan", "references", "example-plan.json");
     const res = await runCli(["validate", examplePath], dataPath);
     expect(res.status).toBe(0);
     expect(res.json.valid).toBe(true);

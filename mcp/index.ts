@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { CairnStore } from "../shared/storage";
+import { SocrateStore } from "../shared/storage";
 import {
   LearningPlanSchema,
   MasteryLevelSchema,
@@ -9,16 +9,16 @@ import {
 } from "../shared/schema";
 import { computePlanStats, exportNotesToMarkdown } from "../shared/srs";
 
-const store = new CairnStore();
+const store = new SocrateStore();
 
 const server = new McpServer({
-  name: "cairn-learning-system",
+  name: "socrate-learning-system",
   version: "0.1.0",
 });
 
 server.tool(
   "list_plans",
-  "List all learning plans stored in Cairn with completion stats and due spaced-repetition counts.",
+  "List all learning plans stored in Socrate with completion stats and due spaced-repetition counts.",
   {},
   async () => {
     const plans = store.listPlans().map((plan) => ({
@@ -39,7 +39,7 @@ server.tool(
 
 server.tool(
   "get_plan",
-  "Get a complete Cairn learning plan by ID, including skill tree, roadmap, resources, exercises, SRS cards, rubric, and schedule.",
+  "Get a complete Socrate learning plan by ID, including skill tree, roadmap, resources, exercises, SRS cards, rubric, and schedule.",
   { planId: z.string().min(1) },
   async ({ planId }) => {
     const plan = store.getPlan(planId);
@@ -57,8 +57,8 @@ server.tool(
 
 server.tool(
   "upsert_plan",
-  "Create or update a Cairn learning plan from JSON matching the LearningPlan schema. Always verify YouTube IDs and reading URLs before saving.",
-  { planJson: z.string().describe("JSON string matching Cairn's LearningPlan schema") },
+  "Create or update a Socrate learning plan from JSON matching the LearningPlan schema. Always verify YouTube IDs and reading URLs before saving.",
+  { planJson: z.string().describe("JSON string matching Socrate's LearningPlan schema") },
   async ({ planJson }) => {
     try {
       const raw = JSON.parse(planJson);
@@ -105,7 +105,7 @@ server.tool(
 
 server.tool(
   "add_note",
-  "Add a study note to a Cairn plan, optionally scoped to a topic, resource, and video timestamp (in seconds).",
+  "Add a study note to a Socrate plan, optionally scoped to a topic, resource, and video timestamp (in seconds).",
   {
     planId: z.string().min(1),
     content: z.string().min(1),
@@ -125,7 +125,7 @@ server.tool(
 
 server.tool(
   "update_progress",
-  "Update progress on a Cairn plan: resource status, topic completion, milestone, exercise, rubric rating, schedule block, or SM-2 SRS card review.",
+  "Update progress on a Socrate plan: resource status, topic completion, milestone, exercise, rubric rating, schedule block, or SM-2 SRS card review.",
   {
     planId: z.string().min(1),
     resourceId: z.string().optional(),
@@ -165,6 +165,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Cairn MCP server error:", err);
+  console.error("Socrate MCP server error:", err);
   process.exit(1);
 });

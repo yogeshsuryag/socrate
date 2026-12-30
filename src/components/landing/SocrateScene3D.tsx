@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-interface CairnScene3DProps {
+interface SocrateScene3DProps {
   theme: "light" | "dark";
 }
 
@@ -40,7 +40,7 @@ function createCeramicTexture(baseHex: string, poreHex: string, streakHex: strin
   return tex;
 }
 
-export default function CairnScene3D({ theme }: CairnScene3DProps) {
+export default function SocrateScene3D({ theme }: SocrateScene3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -132,7 +132,7 @@ export default function CairnScene3D({ theme }: CairnScene3DProps) {
       phase: number;
     }[] = [];
 
-    // 1. Central Museum Cairn — matte travertine & unglazed ceramic stones with painted pigment bands
+    // 1. Central museum sculpture — a balanced stack of matte travertine & unglazed ceramic stones with painted pigment bands
     const createSculptedStone = (
       rx: number,
       ry: number,
@@ -231,7 +231,7 @@ export default function CairnScene3D({ theme }: CairnScene3DProps) {
       phase: 2.7,
     });
 
-    // 2. Paper-thin archival editorial exhibition spec-cards orbiting the cairn
+    // 2. Paper-thin archival editorial exhibition spec-cards orbiting the stacked-stone sculpture
     const cardSpecs = [
       { pos: [-2.42, 0.96, -0.42], rot: [0.1, 0.34, -0.04], size: [1.18, 0.74, 0.032], accent: ultramarine, phase: 0.6 },
       { pos: [2.38, 0.56, 0.24], rot: [-0.07, -0.36, 0.04], size: [1.22, 0.76, 0.032], accent: viridian, phase: 2.0 },
@@ -417,7 +417,7 @@ export default function CairnScene3D({ theme }: CairnScene3DProps) {
   if (webglFailed) {
     return (
       <div
-        aria-label="Cairn floating workspace preview"
+        aria-label="Socrate floating workspace preview"
         className="flex h-[320px] w-full items-center justify-center rounded-md border border-border bg-secondary/40 sm:h-[400px] lg:h-[470px]"
       >
         <svg width="240" height="220" viewBox="0 0 240 220" fill="none" aria-hidden="true">
@@ -432,7 +432,7 @@ export default function CairnScene3D({ theme }: CairnScene3DProps) {
   return (
     <div
       ref={mountRef}
-      aria-label="Interactive 3D floating museum ceramic cairn stones and archival lesson cards"
+      aria-label="Interactive 3D floating museum ceramic stacked stones and archival lesson cards"
       className="h-[320px] w-full cursor-grab active:cursor-grabbing sm:h-[400px] lg:h-[470px]"
     />
   );

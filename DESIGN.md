@@ -1,7 +1,7 @@
-# Cairn — Design System (Direction 1: Monograph & Museum Print)
+# Socrate — Design System (Direction 1: Monograph & Museum Print)
 
 ## Aesthetic Thesis
-Cairn is styled as a living digital monograph: luminous gallery ivory, crisp archival hairline rules, expressive high-contrast editorial serif typography with true italics, and four curated museum pigments. The layout stays calm and uncluttered for hours of study, while the landing page opens with a museum-lit 3D sculpture of matte travertine and unglazed ceramic stones.
+Socrate is styled as a living digital monograph: luminous gallery ivory, crisp archival hairline rules, expressive high-contrast editorial serif typography with true italics, and four curated museum pigments. The layout stays calm and uncluttered for hours of study, while the landing page opens with a museum-lit 3D sculpture of matte travertine and unglazed ceramic stones.
 
 ## Typography
 | Role | Family | Weights & Styles | Usage |
@@ -30,13 +30,13 @@ All text tokens meet **WCAG AA (>= 4.5:1)** on both light ivory (`#FBF9F5`) and 
 - **Hairline borders:** `1px solid var(--border)` with zero heavy drop shadows.
 - **Archival radii:** `--radius: 0.375rem` (6px) for crisp print-plate geometry.
 - **Museum-placard metadata:** Monospace catalog numbers (`01`, `02`, `I`, `II`, `III`) and hairline dividers separate sections without nested card clutter.
-- **Painterly colour wash:** Hero background uses a soft radial wash of Ultramarine, Viridian, and Ochre (`.cairn-hero-wash`); starter path cards carry a crisp `2px` pigment top rule.
+- **Painterly colour wash:** Hero background uses a soft radial wash of Ultramarine, Viridian, and Ochre (`.socrate-hero-wash`); starter path cards carry a crisp `2px` pigment top rule.
 
 ## Motion
 - Restrained, purposeful motion following Emil Kowalski's philosophy: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`.
 - Tactile button press (`scale(0.97)`, 150ms), linked card lift (`-2px`, 180ms) gated to `(hover: hover) and (pointer: fine)`, zero scroll-triggered fade-ins, full `prefers-reduced-motion` support.
 
-## 3D Scene Art Direction (`CairnScene3D.tsx`)
+## 3D Scene Art Direction (`SocrateScene3D.tsx`)
 - **Materials:** Procedural matte travertine & unglazed ceramic grain (inline 2D canvas bump/roughness texture) with brushed Ultramarine & Viridian pigment bands, a warm Vermilion ceramic apex stone, and a thin Ochre meridian ring.
 - **Orbiting artifacts:** Paper-thin archival exhibition spec-cards (`0.032` depth) with crisp pigment top rules and miniature editorial line bars.
 - **Lighting:** Warm overhead museum track key light, soft gallery ambient bounce, and gentle rim separation.

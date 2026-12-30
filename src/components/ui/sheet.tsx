@@ -16,7 +16,7 @@ export const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "cairn-fade-in fixed inset-y-0 left-0 flex w-80 max-w-[88vw] flex-col border-r border-border bg-card p-5 text-card-foreground shadow-xl outline-none",
+        "socrate-fade-in fixed inset-y-0 left-0 flex w-80 max-w-[88vw] flex-col border-r border-border bg-card p-5 text-card-foreground shadow-xl outline-none",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ export const SheetContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close navigation"
-        className="cairn-press absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+        className="socrate-press absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
       >
         <X className="size-4" />
       </DialogPrimitive.Close>
