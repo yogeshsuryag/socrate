@@ -9,10 +9,34 @@ Use this skill whenever the user asks you to build a structured learning plan, c
 
 **Core principle:** Do all curriculum design and web research with your own model and web tools. Never ask the user for an OpenAI/LLM API key, and never interrupt the user for missing preferences when sensible defaults apply.
 
-## 0. Locate the Socrate repository
+## 0. Locate (or fetch) the Socrate repository
 
-- If you are already inside the Socrate repo (contains `package.json` with `"socrate": "tsx cli/socrate.ts"`), run commands here.
-- If this skill was installed globally, read the sibling file `.socrate-repo-path` beside this `SKILL.md` (or check `SOCRATE_REPO_PATH`) and `cd` into that directory before running `pnpm socrate` commands.
+This skill may be running inside the Socrate repo, or it may have been installed somewhere else: into another project or globally by `npx skills add yogeshsuryag/socrate`, or by `pnpm skills:install-global`. Either way, first find the Socrate checkout. **All Socrate CLI commands in the later steps run from the Socrate repo root**, never from the folder where this skill happens to be installed.
+
+Run the locator that ships inside this skill folder, next to this `SKILL.md`. Replace `<skill-dir>` with the absolute path of the directory that contains this `SKILL.md`:
+
+```bash
+node "<skill-dir>/scripts/locate-repo.mjs"
+```
+
+It prints JSON such as `{ "ok": true, "repoPath": "/home/you/Projects/socrate", "source": "...", "cloned": false }` and never prompts. It looks, in order, at:
+
+1. the current directory and its parents (you are inside a Socrate checkout);
+2. the `SOCRATE_REPO_PATH` environment variable;
+3. a `.socrate-repo-path` file beside this `SKILL.md` (written by `pnpm skills:install-global`);
+4. `~/.socrate-repo-path`;
+5. `~/Projects/socrate`, `~/projects/socrate`, and `~/.socrate/repo`;
+6. if none of those is a Socrate checkout, it runs `git clone https://github.com/yogeshsuryag/socrate ~/Projects/socrate` (or `~/.socrate/repo` if `~/Projects/socrate` already exists and is something else) and returns that path with `"cloned": true`.
+
+Save `repoPath` and run every later Socrate command inside it, for example:
+
+```bash
+cd "<repoPath>" && pnpm -s socrate status
+```
+
+If the locator exits `1`, read its `error` (for example git or the network is unavailable) and fix that cause. Do not ask the user where Socrate is unless cloning is impossible.
+
+If you cannot run the locator, do the same search by hand in the same order, and clone the repo yourself if it is missing.
 
 ## 1. Defaults (proceed immediately from just a subject)
 
@@ -29,22 +53,32 @@ If the user omitted any field, apply these defaults without stopping to ask:
 
 ## 2. Ensure Socrate is installed and running locally (unattended)
 
-Run these non-interactive JSON commands from the Socrate repo root:
+Run these non-interactive JSON commands from the Socrate repo root (`repoPath` from step 0):
 
 ```bash
+cd "<repoPath>"
 pnpm install
 pnpm -s socrate setup
 pnpm -s socrate start
 ```
 
-- `pnpm install` must run first on a fresh copy, because the CLI itself needs the installed dependencies. If `pnpm` is missing, use `corepack enable pnpm` or prefix commands with `npx -y pnpm`.
+- `pnpm install` must run first on a fresh copy, because the CLI itself needs the installed dependencies.
+- If `pnpm` is not on `PATH`, do not stop and do not install anything system-wide. Use `npx -y pnpm@10` in place of `pnpm` for the install, and build before starting, because `setup` and `start` call `pnpm` internally:
+
+  ```bash
+  npx -y pnpm@10 install
+  npx -y pnpm@10 build
+  npx -y pnpm@10 -s socrate start
+  ```
+
+  Then use `npx -y pnpm@10 -s socrate <command>` for the remaining commands.
 - `setup` builds `dist/` if it is missing.
 - `start` is idempotent: if Socrate is already running, it returns the existing URL without error; otherwise it starts the local server in the background and waits until `/api/health` passes.
 - Save the returned `appUrl` (default `http://127.0.0.1:3456/app`) to report at the end.
 
 ## 3. Build the 6-part curriculum using your own model + web access
 
-Read `references/schema.json` and `references/example-plan.json` beside this `SKILL.md` (or run `pnpm -s socrate schema`). Design all six sections tailored to `subject`, `level`, `weeklyHours`, `learningStyle`, and `goal`:
+Read `references/schema.json` and `references/example-plan.json` in this skill's own folder, beside this `SKILL.md` (paths are relative to `<skill-dir>`, not to the Socrate repo), or run `pnpm -s socrate schema` from the repo root. Design all six sections tailored to `subject`, `level`, `weeklyHours`, `learningStyle`, and `goal`:
 
 1. **Prerequisite Skill Tree (`skillTree`)**: 5–8 topic nodes across `foundation`, `core`, `applied`, and `mastery` tiers with explicit `prerequisites` IDs, `complexity` (1–5), `estimatedHours`, `keyConcepts`, and `completed: false`.
 2. **Timed Weekly Roadmap (`roadmap`)**: 3–6 weekly milestones (`weekStart`, `weekEnd`, `title`, `objective`, `estimatedHours`, `topicIds`, `deliverable`) sized realistically to `weeklyHours`.

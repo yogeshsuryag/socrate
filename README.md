@@ -26,7 +26,29 @@ Socrate ships with a portable **Agent Skill** (`skills/socrate-learning-plan/SKI
 Just give your coding agent a prompt like:
 > *"Use the socrate-learning-plan skill to build a learning plan for Distributed Consensus & Raft."*
 
-### Global Skill Installation (use Socrate from any folder)
+### Install the Skill with the Vercel Skills CLI
+
+Install `socrate-learning-plan` into any project with [Vercel's skills CLI](https://github.com/vercel-labs/skills) ([skills.sh](https://skills.sh)):
+
+```bash
+npx skills add yogeshsuryag/socrate
+```
+
+Useful variants:
+
+```bash
+npx skills add yogeshsuryag/socrate --list                          # show the available skill without installing
+npx skills add yogeshsuryag/socrate --skill socrate-learning-plan -y # non-interactive, detected agents
+npx skills add yogeshsuryag/socrate -a claude-code -y               # target Claude Code (.claude/skills/)
+npx skills add yogeshsuryag/socrate -a codex -a cursor -y           # target other agents (.agents/skills/)
+npx skills add yogeshsuryag/socrate -g -a claude-code -y            # install globally for Claude Code (~/.claude/skills/)
+```
+
+A project install puts the skill in the agent's skills folder of the current project, for example `.claude/skills/socrate-learning-plan/` or `.agents/skills/socrate-learning-plan/`. A global install (`-g`) puts it in the matching folder under your home directory. The whole skill folder comes along, including `references/` and `scripts/locate-repo.mjs`. When the skill runs outside this repo, the agent uses that locator to find an existing Socrate checkout (through `SOCRATE_REPO_PATH`, a `.socrate-repo-path` pointer, or `~/Projects/socrate`), or to clone `https://github.com/yogeshsuryag/socrate` into `~/Projects/socrate` if there is none.
+
+The canonical copy is `skills/socrate-learning-plan/`. The copies in `.agents/skills/`, `.claude/skills/`, and `.cursor/skills/` are mirrors for agents working inside this repo. The skills CLI treats copies with the same name as one skill, so `--list` shows `socrate-learning-plan` once.
+
+### Global Skill Installation from a Local Checkout
 ```bash
 pnpm skills:install-global
 ```

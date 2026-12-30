@@ -3,7 +3,7 @@
 Socrate is a local-first structured learning workspace. Any coding agent (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) can run Socrate and build complete, link-verified learning plans **unattended** using its own model and web search—no LLM API key required.
 
 ## Primary Skill
-Read and follow [`skills/socrate-learning-plan/SKILL.md`](./skills/socrate-learning-plan/SKILL.md) (mirrored in `.agents/skills/`, `.claude/skills/`, and `.cursor/skills/` via `pnpm skills:sync`).
+Read and follow [`skills/socrate-learning-plan/SKILL.md`](./skills/socrate-learning-plan/SKILL.md) (mirrored in `.agents/skills/`, `.claude/skills/`, and `.cursor/skills/` via `pnpm skills:sync`). Outside this repo, install it with `npx skills add yogeshsuryag/socrate`; step 0 of the skill explains how to locate or clone the Socrate checkout.
 
 ## Non-Interactive CLI (`pnpm socrate <command>`)
 All commands print JSON to stdout and return proper exit codes (`0` ok, `1` runtime/usage error, `2` validation or link-verification failure). Commands work whether or not the server is running and share `data/socrate-data.json`.
